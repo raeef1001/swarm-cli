@@ -423,6 +423,24 @@ def cmd_task_status(a):
     print(json.dumps(rec, indent=2))
 
 
+def cmd_say(a):
+    """Post a progress note to swarm chat so humans can follow master work."""
+    t = Truth().ensure()
+    from swarmlib import chat as swarm_chat
+    text = " ".join(a.text).strip() if a.text else sys.stdin.read().strip()
+    if not text:
+        fail("empty message")
+    msg = swarm_chat.post(t, registry.node_name(), text, kind=a.kind)
+    routed = []
+    for node, url in swarm_chat.targets(t, msg):
+        try:
+            swarm_chat.post_json(url + "/api/chat/inbox", {"message": msg}, timeout=3)
+            routed.append(node)
+        except Exception:
+            pass
+    ok(f"posted {msg['id']} to swarm chat" + (f" · routed to {', '.join(routed)}" if routed else ""))
+
+
 def cmd_secret(a):
     t = Truth().ensure()
     if a.action == "list":
@@ -726,6 +744,11 @@ def build_parser():
     s = sub.add_parser("task-status", help="read a dispatched task's transcript")
     s.add_argument("task")
     s.set_defaults(func=cmd_task_status)
+
+    s = sub.add_parser("say", help="post a message to swarm chat (every node sees it)")
+    s.add_argument("text", nargs="*")
+    s.add_argument("--kind", default="agent", choices=["agent", "user", "system", "error"])
+    s.set_defaults(func=cmd_say)
 
     s = sub.add_parser("secret", help="manage swarm credentials")
     s.add_argument("action", choices=["list", "set", "get", "grant", "ungrant", "revoke"])

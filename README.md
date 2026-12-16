@@ -133,6 +133,7 @@ swarm nodes list
 swarm nodes add <name> --host <ip> --port 4096
 swarm task "do X" --node rafy-a1 [--agent name] [--wait]
 swarm task-status <task-id>
+swarm say "deploying dashboard to all nodes"   # post progress to swarm chat
 swarm session backup --force      # snapshot this node's OpenCode DB to Redis
 swarm session list
 swarm session get <node> --out /tmp/opencode/session.db

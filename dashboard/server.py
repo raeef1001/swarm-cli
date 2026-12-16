@@ -614,6 +614,35 @@ def chat_fetch_files(msg):
             pass
     return out
 
+def _last_assistant_model(msgs):
+    data = msgs.get("data", msgs) if isinstance(msgs, dict) else msgs
+    if isinstance(data, dict):
+        data = data.get("messages") or []
+    for m in reversed(data or []):
+        if isinstance(m, dict) and m.get("type") == "assistant" and isinstance(m.get("model"), dict):
+            return m["model"]
+    return None
+
+def _chat_turn(oc, me, prompt, model):
+    """One fresh short-lived chat session; returns (outcome, error, text, traces, model)."""
+    sid = None
+    try:
+        title = f"swarm chat ({me})"
+        s = oc.create_session(title=title, model=model) if model else oc.create_session(title=title)
+        sid = s["id"]
+        oc.prompt(sid, prompt)
+        oc.wait(sid, timeout=900)
+        msgs = oc.messages(sid)
+        outcome, error = idle_outcome(msgs)
+        return (outcome, error, assistant_text(msgs) or error or "(no reply)",
+                swarm_chat.extract_traces(msgs), _last_assistant_model(msgs))
+    finally:
+        if sid:
+            try:
+                oc._req("DELETE", f"/api/session/{urllib.parse.quote(sid, safe='')}")
+            except Exception:
+                pass
+
 def handle_chat(msg):
     me = swarm_registry.node_name()
     if msg.get("from") == me: return
@@ -631,34 +660,24 @@ def handle_chat(msg):
             chat_report(msg, "error", f"model command failed: {e}")
         return
     files = chat_fetch_files(msg)
-    # Fresh short-lived OpenCode session per reply, with clean context rebuilt
-    # from Redis chat. This prevents stale hidden session memory from bleeding
-    # old test markers or duplicate replies into new answers.
-    sid = None
-    try:
-        chosen = chat_model_state()
-        title = f"swarm chat ({me})"
-        s = oc.create_session(title=title, model=chosen) if chosen else oc.create_session(title=title)
-        sid = s["id"]
-        recent = chat_recent_context(t, msg)
-        prompt = (f"[swarm chat] message from {msg.get('from')}:\n{msg.get('text') or ''}\n\n"
-                  + (f"Recent #swarm messages (oldest to newest; context only — do not repeat old lines):\n{recent}\n\n" if recent else "")
-                  + f"You are {me}. Reply briefly to the latest message only. "
-                    f"If another node should act, mention it as @name "
-                    f"(only when you really need it - do not mention @master just to answer)."
-                  + (f"\nFiles sent with this message are at: {', '.join(files)}" if files else ""))
-        oc.prompt(sid, prompt)
-        oc.wait(sid, timeout=900)
-        msgs = oc.messages(sid)
-        outcome, error = idle_outcome(msgs)
-        traces = swarm_chat.extract_traces(msgs)
-        text = assistant_text(msgs) or error or "(no reply)"
-    finally:
-        if sid:
-            try:
-                oc._req("DELETE", f"/api/session/{urllib.parse.quote(sid, safe='')}")
-            except Exception:
-                pass
+    recent = chat_recent_context(t, msg)
+    prompt = (f"[swarm chat] message from {msg.get('from')}:\n{msg.get('text') or ''}\n\n"
+              + (f"Recent #swarm messages (oldest to newest; context only — do not repeat old lines):\n{recent}\n\n" if recent else "")
+              + f"You are {me}. Reply briefly to the latest message only. "
+                f"If another node should act, mention it as @name "
+                f"(only when you really need it - do not mention @master just to answer)."
+              + (f"\nFiles sent with this message are at: {', '.join(files)}" if files else ""))
+    # Fresh session per reply with clean context rebuilt from Redis chat, so
+    # stale hidden session memory cannot bleed into new answers.
+    chosen = chat_model_state()
+    outcome, error, text, traces, used = _chat_turn(oc, me, prompt, chosen)
+    if outcome == "failed" and error and chosen and ("limit" in error.lower() or "429" in error):
+        # The picked model is out of quota: retry once on the node default so
+        # chat still answers instead of showing a bare quota error.
+        f_outcome, f_error, f_text, f_traces, f_used = _chat_turn(oc, me, prompt, None)
+        if f_outcome != "failed":
+            outcome, error, traces, used = f_outcome, f_error, f_traces, f_used
+            text = (f_text or "").rstrip() + f"\n\n(fallback: {chosen.get('id')} hit a quota limit; answered with the node default model)"
     if outcome == "failed" and error and ("limit" in error.lower() or "429" in error):
         n = CHAT_RETRIES.get(msg.get("id"), 0)
         if n < 3:  # quota usually resets within the hour: retry with backoff
@@ -666,7 +685,8 @@ def handle_chat(msg):
             with CHAT_SEEN_LOCK:
                 CHAT_SEEN.discard(msg.get("id"))
             threading.Timer(300 * (n + 1), CHAT_QUEUE.put, args=(msg,)).start()
-    reply = chat_report(msg, "error" if outcome == "failed" else "agent", text)
+    reply = chat_report(msg, "error" if outcome == "failed" else "agent", text,
+                        extra={"model": used} if used else None)
     for tr in traces:
         chat_report(msg, "trace", f"{tr['tool']} {tr['detail']}".strip(), trace_of=reply.get("id"))
 

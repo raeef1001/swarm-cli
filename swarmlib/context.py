@@ -47,6 +47,8 @@ def render(t):
         "`@node-modelswitch-<model-id>` switches it.",
         "Task routing: any task the owner gives the master from OpenCode, chat or the dashboard "
         "must be executed through the swarm (orchestrator / `swarm run` / `swarm task`), not only locally.",
+        "Narrate master work in swarm chat with `swarm say \"...\"` (start, progress, done) so the "
+        "owner can follow every task there.",
         "",
         "Rules: never print secret values; a node only acts on a chat message that mentions it "
         "(`@name`); the master is a lease, not a fixed machine.",

@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M8 22V10h5.5a4 4 0 0 1 0 8H11v4H8Zm3-7h2.5a1.5 1.5 0 0 0 0-3H11v3Z' fill='%237cc4ff'/%3E%3Ccircle cx='23' cy='19' r='3' fill='%2334d399'/%3E%3C/svg%3E">
   <title>Agent Runs — Runagent</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -43,15 +44,137 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     [hidden] { display: none !important; }
     .nav-active { background: #222227 !important; color: #F4F4F5 !important; }
     .monitor-active { background: #222227 !important; color: #F4F4F5 !important; border-color: #34D399 !important; }
-    /* Swarm Chat layout */
+    /* ------------------------------------------------ Beautiful UI-inspired polish */
+    body {
+      background-image: radial-gradient(1100px 520px at 85% -8%, rgba(107, 159, 255, 0.07), transparent 62%),
+                        radial-gradient(900px 480px at -5% 100%, rgba(139, 109, 248, 0.05), transparent 60%);
+      letter-spacing: -0.005em;
+    }
+    #side-nav .nav-item { border-radius: 999px; }
+    .monitor-tab { border-radius: 999px; }
+    #chat-node-tabs button { border-radius: 999px; }
+    article, #chat-node-panel { border-radius: 12px; }
+    article { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 42%); }
+    table thead th { text-transform: uppercase; letter-spacing: 0.08em; }
+    input, select, textarea { border-radius: 10px; }
+    button:not(.monitor-tab):not(.nav-item) { border-radius: 8px; }
+    #chat-form input[type="text"] { border-radius: 999px; padding-left: 16px; }
+    #chat-form button[type="submit"], #chat-attach { border-radius: 999px; }
+    #chat-log, #chat-form, #chat-node-panel { box-shadow: 0 12px 32px -24px rgba(0, 0, 0, 0.9); }
+    button, input, select, a { transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #6B9FFF; outline-offset: 2px; }
+    /* ------------------------------------------------ Swarm Chat terminal */
     #chat-log {
       scrollbar-width: thin;
-      scrollbar-color: #3f4650 transparent;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", monospace;
+      scrollbar-color: #303844 transparent;
+      font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", monospace;
+      background: #0a0d12 !important;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px) !important;
+      background-size: 100% 22px !important;
+      border-color: #222833 !important;
+      padding: 10px 8px !important;
     }
-    #chat-log .chat-line { transition: background-color 80ms ease; }
-    #chat-log .chat-line:hover { background: rgba(255, 255, 255, 0.035); }
+    #chat-log::-webkit-scrollbar { width: 8px; }
+    #chat-log::-webkit-scrollbar-thumb { background: #303844; border-radius: 8px; }
+    #chat-log .chat-line {
+      display: block;
+      padding: 2px 10px;
+      border-left: 2px solid transparent;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      transition: background-color 80ms ease;
+    }
+    #chat-log .chat-line:hover { background: rgba(255, 255, 255, 0.03); }
+    #chat-log .chat-ts {
+      color: #56616f;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+    #chat-log .chat-flag {
+      display: inline-block;
+      min-width: 1.5em;
+      font-weight: 700;
+      user-select: none;
+    }
+    #chat-log .chat-bracket { color: #3f4956; user-select: none; }
+    #chat-log .chat-nick { font-weight: 650; letter-spacing: -0.01em; }
+    #chat-log .chat-model {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 7px;
+      padding: 0 7px;
+      border: 1px solid #263241;
+      border-radius: 999px;
+      background: #0f151d;
+      color: #7cc4ff;
+      font-size: 11px;
+      line-height: 17px;
+      white-space: nowrap;
+      vertical-align: 1px;
+    }
+    #chat-log .chat-model-id { color: #4d6b85; margin-left: 5px; }
+    #chat-log .chat-text { color: #c9d1d9; }
+    #chat-log .chat-line--agent { border-left-color: rgba(107, 159, 255, 0.18); }
+    #chat-log .chat-line--user { border-left-color: rgba(52, 211, 153, 0.25); background: rgba(52, 211, 153, 0.025); }
+    #chat-log .chat-line--user .chat-text { color: #e6edf3; }
+    #chat-log .chat-line--error { border-left-color: #f85149; background: rgba(248, 81, 73, 0.07); }
+    #chat-log .chat-line--error .chat-text { color: #ffb3ad; }
+    #chat-log .chat-line--system { color: #8b949e; }
+    #chat-log .chat-line--system .chat-text { color: #8b949e; font-style: italic; }
+    #chat-log .chat-line--approval { border-left-color: #bc8cff; background: rgba(188, 140, 255, 0.055); }
+    #chat-log .chat-line--trace { border-left-color: #21262d; }
+    #chat-log .chat-line--trace .chat-text { color: #6e7681; }
+    #chat-log .chat-mention {
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(120, 160, 255, 0.14);
+      color: #a5c8ff;
+      font-weight: 600;
+    }
+    #chat-log .chat-mention--me { background: rgba(255, 230, 120, 0.22); color: #ffe680; }
+    #chat-log .chat-day {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 8px 6px;
+      color: #4d5765;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    #chat-log .chat-day::before, #chat-log .chat-day::after { content: ""; flex: 1; height: 1px; background: #1d232c; }
     #chat-log select:focus { outline: 1px solid #6B9FFF; outline-offset: 1px; }
+    .chat-model-bar {
+      margin: 2px 10px 8px 30px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      gap: 8px !important;
+    }
+    .chat-model-bar .chat-model-label {
+      color: #4d5765 !important;
+      font-family: "Geist Mono", ui-monospace, monospace !important;
+      font-size: 10px !important;
+      letter-spacing: 0.14em !important;
+      text-transform: uppercase !important;
+    }
+    .chat-model-bar select {
+      border-radius: 999px !important;
+      border: 1px solid #263241 !important;
+      background: #0f151d !important;
+      color: #7cc4ff !important;
+      padding: 3px 26px 3px 10px !important;
+      font-family: "Geist Mono", ui-monospace, monospace !important;
+      font-size: 11px !important;
+      line-height: 18px !important;
+    }
+    .chat-model-bar select:hover { border-color: #3b4a5e !important; background: #121a24 !important; }
     @media (min-width: 1024px) {
       #app-shell.chat-mode { height: 100vh; min-height: 0; overflow: hidden; }
       #app-shell.chat-mode #workspace { height: 100vh; overflow: hidden; }
@@ -109,6 +232,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" data-view="swarm" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-left text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
           <span class="font-label text-label-lg">Swarm &amp; Keys</span>
+        </button>
+        <button type="button" data-view="credentials" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-left text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
+          <span class="font-label text-label-lg">Credentials</span>
         </button>
         <button type="button" data-view="monitor" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-left text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
@@ -444,7 +571,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="nodes-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-md"></div>
       </section>
 
-      <!-- Swarm & Keys: master lease, nodes, remote commands, credentials -->
+      <!-- Files: upload files for the agent (stored in uploads/, agent can read them) -->
+      <section id="view-files" class="flex flex-col gap-gutter-md" hidden>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Files</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload files here and the agent can use them — they are saved on the server under <span class="font-mono text-mono-sm">uploads/</span>. Max 50MB per file. Uploads are also announced in Swarm Chat.</p>
+        <div id="upload-dropzone" class="rounded-md border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-xl flex flex-col items-center gap-gutter-sm cursor-pointer select-none">
+          <span class="material-symbols-outlined" style="font-size:36px">cloud_upload</span>
+          <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Drag &amp; drop files here, or click to browse</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Images, documents, archives, code — anything the agent should work with.</p>
+          <input id="upload-input" type="file" multiple hidden>
+        </div>
+        <p id="upload-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        <div id="files-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+      </section>
+
+      <!-- Credentials: dedicated page for encrypted swarm secrets -->
+      <section id="view-credentials" class="flex flex-col gap-gutter-md" hidden>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Credentials</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              age-encrypted secrets in the truth repo · grant them to nodes on demand
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+            <span id="credentials-count">…</span>
+          </span>
+        </div>
+
+        <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Stored credentials</h3>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield</span>
+              decrypts only on this master
+            </span>
+          </div>
+          <div id="swarm-credentials" class="flex flex-col gap-gutter-sm"></div>
+          <form id="swarm-secret-form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-gutter-sm items-end">
+            <input id="swarm-secret-name" required placeholder="name (e.g. huggingface)" aria-label="Secret name" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <input id="swarm-secret-service" placeholder="service" aria-label="Service" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <input id="swarm-secret-value" type="password" required placeholder="value (stored encrypted)" aria-label="Secret value" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <input id="swarm-secret-grants" placeholder="grant to nodes (comma separated)" aria-label="Grant to nodes" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-success text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
+              <span class="font-label text-label-lg">Add / rotate</span>
+            </button>
+          </form>
+          <p id="swarm-secret-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        </article>
+      </section>
+
+      <!-- Swarm & Keys: master lease, nodes, remote commands -->
       <section id="view-swarm" class="flex flex-col gap-gutter-md" hidden>
         <div class="flex flex-wrap items-center justify-between gap-gutter-md">
           <div>
@@ -455,6 +635,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
           <div class="flex items-center gap-gutter-sm">
+            <button id="swarm-credentials-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-success">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
+              <span class="font-label text-label-lg">Credentials</span>
+            </button>
             <button id="swarm-master-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">workspaces</span>
               <span class="font-label text-label-lg">Become master</span>
@@ -516,28 +700,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Credentials</h3>
-            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
-              age-encrypted in the truth repo
-            </span>
-          </div>
-          <div id="swarm-credentials" class="flex flex-col gap-gutter-sm"></div>
-          <form id="swarm-secret-form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-gutter-sm items-end">
-            <input id="swarm-secret-name" required placeholder="name (e.g. huggingface)" aria-label="Secret name" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
-            <input id="swarm-secret-service" placeholder="service" aria-label="Service" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
-            <input id="swarm-secret-value" type="password" required placeholder="value (stored encrypted)" aria-label="Secret value" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
-            <input id="swarm-secret-grants" placeholder="grant to nodes (comma separated)" aria-label="Grant to nodes" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
-            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-success text-light-on-surface dark:text-dark-on-surface">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
-              <span class="font-label text-label-lg">Add / rotate</span>
-            </button>
-          </form>
-          <p id="swarm-secret-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-        </article>
-
-        <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
             <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Node bootstrap</h3>
             <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Paste this on a new instance to install the CLI and pull the swarm from GitHub.</span>
           </div>
@@ -565,21 +727,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Cost &amp; Usage</h2>
         <div id="cost-account" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md"></div>
         <div id="cost-list" class="flex flex-col gap-gutter-sm"></div>
-      </section>
-
-      <!-- Files: upload files for the agent (stored in uploads/, agent can read them) -->
-      <section id="view-files" class="flex flex-col gap-gutter-md" hidden>
-        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Files</h2>
-        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload files here and the agent can use them — they are saved on the server under <span class="font-mono text-mono-sm">uploads/</span>. Max 50MB per file. Uploads are also announced in Swarm Chat.</p>
-        <div id="upload-dropzone" class="rounded-md border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-xl flex flex-col items-center gap-gutter-sm cursor-pointer select-none">
-          <span class="material-symbols-outlined" style="font-size:36px">cloud_upload</span>
-          <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Drag &amp; drop files here, or click to browse</p>
-          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Images, documents, archives, code — anything the agent should work with.</p>
-          <input id="upload-input" type="file" multiple hidden>
-        </div>
-        <p id="upload-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-        <div id="files-list" class="flex flex-col gap-gutter-sm"></div>
-      </section>
       </section>
       </main>
     </div>
@@ -887,29 +1034,50 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
   function appendHighlightedText(parent, text) {
     var s = String(text == null ? "" : text);
-    // Split on @tokens (letters, numbers, dash, underscore)
-    var re = /(@[A-Za-z0-9_-]+)/g;
+    // Mentions, model refs like "(Big Pickle, opencode/big-pickle)" or bare
+    // "opencode/big-pickle" get their own visual tokens so logs scan quickly.
+    var re = /(@[A-Za-z0-9_-]+)|\(([^()\n]{1,60}), ([A-Za-z0-9._:-]+\/[A-Za-z0-9._:-]+)\)|\(([A-Za-z0-9._:-]+) · ([A-Za-z0-9._:-]+)\)|(\b[A-Za-z0-9._:-]+\/[A-Za-z0-9._:-]+\b)/g;
     var last = 0;
     var m;
     while ((m = re.exec(s)) !== null) {
       if (m.index > last) {
         parent.appendChild(makeTextNode(s.slice(last, m.index)));
       }
-      var token = m[1];
-      var name = token.slice(1);
-      var span = document.createElement("span");
-      span.textContent = token;
-      span.style.padding = "0 2px";
-      span.style.borderRadius = "3px";
-      if (name === me) {
-        span.style.background = "rgba(255, 230, 120, 0.25)";
-        span.style.color = "#ffe680";
-        span.style.fontWeight = "600";
+      if (m[1]) {
+        var token = m[1];
+        var name = token.slice(1);
+        var span = document.createElement("span");
+        span.textContent = token;
+        span.className = "chat-mention" + (name === me ? " chat-mention--me" : "");
+        parent.appendChild(span);
+      } else if (m[2]) {
+        parent.appendChild(makeTextNode("("));
+        var chip = document.createElement("span");
+        chip.className = "chat-model";
+        chip.textContent = m[2];
+        var idSpan = document.createElement("span");
+        idSpan.className = "chat-model-id";
+        idSpan.textContent = m[3];
+        chip.appendChild(idSpan);
+        parent.appendChild(chip);
+        parent.appendChild(makeTextNode(")"));
+      } else if (m[4]) {
+        parent.appendChild(makeTextNode("("));
+        var pair = document.createElement("span");
+        pair.className = "chat-model";
+        pair.textContent = m[4];
+        var provSpan = document.createElement("span");
+        provSpan.className = "chat-model-id";
+        provSpan.textContent = m[5];
+        pair.appendChild(provSpan);
+        parent.appendChild(pair);
+        parent.appendChild(makeTextNode(")"));
       } else {
-        span.style.background = "rgba(120, 160, 255, 0.15)";
-        span.style.color = "#a5c8ff";
+        var dim = document.createElement("span");
+        dim.className = "chat-model";
+        dim.textContent = m[6];
+        parent.appendChild(dim);
       }
-      parent.appendChild(span);
       last = re.lastIndex;
     }
     if (last < s.length) {
@@ -959,52 +1127,60 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     parent.appendChild(wrap);
   }
 
-  function makeLineBase() {
+  function makeLineBase(kind) {
     var line = document.createElement("div");
-    line.className = "chat-line";
-    line.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', monospace";
-    line.style.fontSize = "13px";
-    line.style.lineHeight = "1.65";
-    line.style.padding = "4px 8px";
-    line.style.borderRadius = "4px";
-    line.style.whiteSpace = "pre-wrap";
-    line.style.wordBreak = "break-word";
-    line.style.overflowWrap = "anywhere";
+    line.className = "chat-line" + (kind ? " chat-line--" + kind : "");
     return line;
   }
 
   function renderTimestamp(line, ts) {
     var t = document.createElement("span");
+    t.className = "chat-ts";
     t.textContent = "[" + formatTime(ts) + "] ";
-    t.style.color = "#7d8590";
     line.appendChild(t);
   }
 
   function renderNick(line, name) {
     var open = document.createElement("span");
+    open.className = "chat-bracket";
     open.textContent = "<";
-    open.style.color = "#8b949e";
     line.appendChild(open);
 
     var nick = document.createElement("span");
+    nick.className = "chat-nick";
     nick.textContent = name || "unknown";
     nick.style.color = colorFor(name);
-    nick.style.fontWeight = "700";
     line.appendChild(nick);
 
     var close = document.createElement("span");
+    close.className = "chat-bracket";
     close.textContent = "> ";
-    close.style.color = "#8b949e";
     line.appendChild(close);
   }
 
+  function renderModelChip(line, model) {
+    if (!model) return;
+    var id = typeof model === "string" ? model : (model.id || model.modelID);
+    if (!id) return;
+    var chip = document.createElement("span");
+    chip.className = "chat-model";
+    chip.title = typeof model === "object" && model.providerID ? model.providerID + "/" + id : id;
+    chip.textContent = id;
+    line.appendChild(chip);
+    line.appendChild(makeTextNode(" "));
+  }
+
   function renderNormalMessage(msg, traceChildren) {
-    var line = makeLineBase();
+    var isUser = (msg.from || "") === "Rafy";
+    var line = makeLineBase(isUser ? "user" : "agent");
     line.dataset.msgId = msg.id || "";
     renderTimestamp(line, msg.ts);
     renderNick(line, msg.from);
+    var mi = (msg.extra || {}).model_info;
+    renderModelChip(line, (msg.extra || {}).model || (mi && mi.current) || null);
 
     var textWrap = document.createElement("span");
+    textWrap.className = "chat-text";
     appendHighlightedText(textWrap, msg.text || "");
     line.appendChild(textWrap);
 
@@ -1060,15 +1236,15 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     if (!mi || !mi.models || !mi.models.length) return null;
     var bar = document.createElement("div");
     bar.className = "chat-model-bar";
-    bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 6px 8px 28px;padding:8px 10px;border:1px solid #30363d;border-radius:6px;background:#161b22;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:12px;color:#c9d1d9;";
+    bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;";
     var label = document.createElement("span");
-    label.textContent = "Model for " + (mi.node || "node") + ":";
-    label.style.color = "#8b949e";
+    label.className = "chat-model-label";
+    label.textContent = "model · " + (mi.node || "node");
     bar.appendChild(label);
     var sel = document.createElement("select");
     sel.setAttribute("data-model-switch", mi.node || "");
     sel.title = "Pick a model for this node's swarm-chat replies";
-    sel.style.cssText = "font:inherit;font-size:12px;padding:4px 8px;border-radius:4px;border:1px solid #444;background:#0d1117;color:#e6edf3;min-width:220px;max-width:100%;";
+    sel.style.cssText = "min-width:220px;max-width:100%;";
     var cur = mi.current || {};
     var found = false;
     (mi.models || []).forEach(function (m) {
@@ -1089,61 +1265,59 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       sel.appendChild(currentOpt);
     }
     bar.appendChild(sel);
-    var hint = document.createElement("span");
-    hint.textContent = "pick to switch";
-    hint.style.color = "#7d8590";
-    bar.appendChild(hint);
     return bar;
   }
 
   function renderTraceLine(msg) {
-    var line = makeLineBase();
+    var line = makeLineBase("trace");
     line.dataset.msgId = msg.id || "";
-    line.style.color = "#8b949e";
     line.style.fontSize = "12px";
     renderTimestamp(line, msg.ts);
     var prefix = document.createElement("span");
-    prefix.textContent = "· ";
-    prefix.style.color = "#6e7681";
+    prefix.className = "chat-flag";
+    prefix.textContent = "·";
     line.appendChild(prefix);
     var nick = document.createElement("span");
-    nick.textContent = (msg.from || "trace") + ": ";
-    nick.style.color = "#9aa4af";
+    nick.className = "chat-nick";
+    nick.textContent = (msg.from || "trace");
+    nick.style.color = "#8b98a5";
     line.appendChild(nick);
+    line.appendChild(makeTextNode(" "));
     var text = document.createElement("span");
+    text.className = "chat-text";
     text.textContent = msg.text || "";
     line.appendChild(text);
     return line;
   }
 
   function renderSystemMessage(msg) {
-    var line = makeLineBase();
+    var line = makeLineBase("system");
     line.dataset.msgId = msg.id || "";
-    line.style.color = "#8b949e";
-    line.style.fontStyle = "italic";
     renderTimestamp(line, msg.ts);
     var star = document.createElement("span");
-    star.textContent = "* ";
-    star.style.color = "#6e7681";
+    star.className = "chat-flag";
+    star.textContent = "*";
+    star.style.color = "#d29922";
     line.appendChild(star);
     var text = document.createElement("span");
+    text.className = "chat-text";
     text.textContent = msg.text || (msg.from ? (msg.from + " joined") : "system");
     line.appendChild(text);
     return line;
   }
 
   function renderErrorMessage(msg) {
-    var line = makeLineBase();
+    var line = makeLineBase("error");
     line.dataset.msgId = msg.id || "";
-    line.style.color = "#ff7b72";
-    line.style.background = "rgba(255, 123, 114, 0.08)";
     renderTimestamp(line, msg.ts);
     var warn = document.createElement("span");
-    warn.textContent = "[!] ";
-    warn.style.fontWeight = "700";
+    warn.className = "chat-flag";
+    warn.textContent = "!";
+    warn.style.color = "#f85149";
     line.appendChild(warn);
     renderNick(line, msg.from || "system");
     var text = document.createElement("span");
+    text.className = "chat-text";
     text.textContent = msg.text || "";
     line.appendChild(text);
     renderAttachments(line, msg.files);
@@ -1151,15 +1325,18 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
   }
 
   function renderApprovalMessage(msg) {
-    var line = makeLineBase();
+    var line = makeLineBase("approval");
     line.dataset.msgId = msg.id || "";
-    line.style.background = "rgba(210, 168, 255, 0.08)";
-    line.style.borderLeft = "3px solid #d2a8ff";
-    line.style.paddingLeft = "8px";
     renderTimestamp(line, msg.ts);
+    var flag = document.createElement("span");
+    flag.className = "chat-flag";
+    flag.textContent = "?";
+    flag.style.color = "#bc8cff";
+    line.appendChild(flag);
     renderNick(line, msg.from || "system");
 
     var text = document.createElement("span");
+    text.className = "chat-text";
     text.textContent = msg.text || "";
     line.appendChild(text);
 
@@ -1196,10 +1373,10 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         btn.setAttribute("data-choice", opt.id || "");
         btn.style.fontFamily = "inherit";
         btn.style.fontSize = "12px";
-        btn.style.padding = "2px 8px";
-        btn.style.borderRadius = "4px";
-        btn.style.border = "1px solid #6e7681";
-        btn.style.background = "#21262d";
+        btn.style.padding = "2px 10px";
+        btn.style.borderRadius = "999px";
+        btn.style.border = "1px solid #3b4654";
+        btn.style.background = "#141b24";
         btn.style.color = "#c9d1d9";
         btn.style.cursor = "pointer";
         actions.appendChild(btn);
@@ -1245,15 +1422,8 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     if (dk !== lastDay) {
       lastDay = dk;
       var sep = document.createElement("div");
-      sep.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
-      sep.style.fontSize = "12px";
-      sep.style.color = "#8b949e";
-      sep.style.textAlign = "center";
-      sep.style.margin = "10px 8px";
-      sep.style.padding = "4px 0";
-      sep.style.borderTop = "1px solid #30363d";
-      sep.style.borderBottom = "1px solid #30363d";
-      sep.textContent = "— " + formatDay(msg.ts) + " —";
+      sep.className = "chat-day";
+      sep.textContent = formatDay(msg.ts);
       container.appendChild(sep);
     }
 
@@ -1846,6 +2016,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
           document.getElementById('swarm-truth').textContent = 'unavailable';
           document.getElementById('swarm-nodes-grid').innerHTML = '';
           document.getElementById('swarm-credentials').innerHTML = '';
+          document.getElementById('swarm-credentials').appendChild(card('<p class="font-body text-body-md text-light-error dark:text-dark-error">' + esc((d && d.error) || 'swarm API unavailable') + '</p>'));
           document.getElementById('swarm-tasks').innerHTML = '';
           mcard.innerHTML = '';
           mcard.appendChild(card('<p class="font-body text-body-md text-light-error dark:text-dark-error">' + esc((d && d.error) || 'swarm API unavailable') + '</p>'));
@@ -1889,8 +2060,10 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         });
 
         var cbox = document.getElementById('swarm-credentials'); cbox.innerHTML = '';
-        if (!d.credentials.length) cbox.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No credentials stored yet.</p>'));
-        d.credentials.forEach(function (c) {
+        var credCount = document.getElementById('credentials-count');
+        if (credCount) credCount.textContent = (d.credentials || []).length + ' secrets';
+        if (!(d.credentials || []).length) cbox.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No credentials stored yet.</p>'));
+        (d.credentials || []).forEach(function (c) {
           var opts = d.nodes.map(function (n) { return '<option value="' + esc(n.name) + '">' + esc(n.name) + '</option>'; }).join('');
           var grants = (c.grants || []).map(function (g) {
             return '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm">' + esc(g) +
@@ -2142,6 +2315,9 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         swarmPost('/api/swarm/master', { force: true }, document.getElementById('swarm-command-status'));
       });
       document.getElementById('swarm-refresh-btn').addEventListener('click', loadSwarm);
+      document.getElementById('swarm-credentials-btn').addEventListener('click', function () {
+        document.querySelector('#side-nav button[data-view="credentials"]').click();
+      });
       document.getElementById('swarm-run-form').addEventListener('submit', function (ev) {
         ev.preventDefault();
         var goal = document.getElementById('swarm-run-goal').value.trim();
@@ -2172,7 +2348,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
                   document.getElementById('swarm-secret-status'))
           .then(function () { document.getElementById('swarm-secret-value').value = ''; });
       });
-      document.getElementById('view-swarm').addEventListener('click', function (ev) {
+      function onSwarmKeyClick(ev) {
         var b = ev.target.closest('button'); if (!b) return;
         if (b.getAttribute('data-revoke')) {
           swarmPost('/api/swarm/secret/revoke', { name: b.getAttribute('data-revoke') });
@@ -2200,9 +2376,12 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
           var el2 = document.getElementById(b.getAttribute('data-copy-target'));
           if (el2) copyText(el2.textContent, b);
         }
+      }
+      ['view-swarm', 'view-credentials'].forEach(function (id) {
+        var el = document.getElementById(id); if (el) el.addEventListener('click', onSwarmKeyClick);
       });
 
-      var VIEW_IDS = { runs: 'view-runs', chat: 'view-chat', swarm: 'view-swarm', monitor: 'view-monitor' };
+      var VIEW_IDS = { runs: 'view-runs', chat: 'view-chat', swarm: 'view-swarm', credentials: 'view-credentials', monitor: 'view-monitor' };
       var MONITOR_VIEWS = ['topology', 'errors', 'dashboards', 'evaluations', 'cost', 'files'];
       var monitorCurrent = 'topology';
       function showMonitor(name) {
@@ -2225,7 +2404,8 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       var VIEW_META = {
         chat: 'IRC stream · mention a node to wake it · approvals, traces, errors and files all live here',
         monitor: 'Errors, nodes, evaluations, cost and files in one place',
-        swarm: 'Master lease, nodes, encrypted credentials and node bootstrap'
+        swarm: 'Master lease, nodes, remote commands and node bootstrap',
+        credentials: 'age-encrypted secrets · grant, revoke, reveal or rotate'
       };
       document.getElementById('side-nav').addEventListener('click', function (ev) {
         var btn = ev.target.closest('button[data-view]'); if (!btn) return;
@@ -2245,6 +2425,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         if (v === 'chat') loadChat();
         if (v === 'monitor') showMonitor(monitorCurrent);
         if (v === 'swarm') { loadSwarm(); loadBootstrap(); }
+        if (v === 'credentials') { loadSwarm(); }
         window.scrollTo({ top: 0 });
       });
 
@@ -2280,8 +2461,9 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       setInterval(loadChatApprovals, 8000);
       setInterval(function () { if (!document.getElementById('view-chat').hidden) loadChat(); }, 3000);
       setInterval(function () {
-        if (!document.getElementById('view-swarm').hidden && !document.getElementById('view-monitor').hidden) loadSwarm();
-        else if (!document.getElementById('view-swarm').hidden || !document.getElementById('view-monitor').hidden) loadSwarm();
+        if (!document.getElementById('view-swarm').hidden ||
+            !document.getElementById('view-monitor').hidden ||
+            !document.getElementById('view-credentials').hidden) loadSwarm();
       }, 4000);
     })();
   </script>
