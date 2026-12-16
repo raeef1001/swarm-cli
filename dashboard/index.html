@@ -191,173 +191,172 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       border: 1px solid #2a2a31; background: #121216;
       color: #a1a1aa; font: 11px "Geist Mono", ui-monospace, monospace;
     }
-    /* ------------------------------------------------ Swarm Chat terminal */
-    #chat-log {
-      scrollbar-width: thin;
-      scrollbar-color: var(--swarm-surface-high) transparent;
-      font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", monospace;
-      background: var(--swarm-bg) !important;
-      background-image: linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px) !important;
-      background-size: 100% 22px !important;
-      border-color: var(--swarm-border) !important;
-      padding: 10px 8px !important;
+    /* ------------------------------------------------ Swarm Chat (upstream viewer visual language, Agent Runs tokens)
+       Lifted from Pranjal2041/swarmchat swarmchat/page/app.css: Slack-style message groups (avatar + head,
+       continuation lines), pill day separators, .at mention tokens, .file/.pic/.snip attachments, .sys lines,
+       .seg/.btn/.pill/.badge controls, .pop suggest menu, hover actions, phone sheet rules.
+       Colour variables are remapped to our tokens (--swarm-*): upstream orange accent -> primary #6B9FFF. */
+    #view-chat {
+      --bg: #0D0D0F; --side: #111114; --panel: #161619; --panel2: #1B1B1F; --hover: rgba(255,255,255,.03);
+      --line: #27272B; --line2: #3F3F46; --text: #F4F4F5; --text2: #E4E4E7; --text3: #D4D4D8;
+      --muted: #9CA3AF; --faint: #71717A; --accent: #6B9FFF; --accent-soft: #93C5FD;
+      --sel-bg: #F4F4F5; --sel-text: #0D0D0F; --seg-track: #161619; --seg-on: #222227;
+      --good: #34D399; --warn: #FBBF24; --bad: #EF4444; --link: #6B9FFF;
+      --at: #FCD34D; --at-bg: rgba(251,191,36,.13); --mention: rgba(251,191,36,.07);
+      --code-bg: #111114; --msg-hover: rgba(255,255,255,.025); --shadow: rgba(0,0,0,.45);
+      --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: var(--sans); color: var(--text);
     }
-    #chat-log::-webkit-scrollbar { width: 8px; }
-    #chat-log::-webkit-scrollbar-thumb { background: var(--swarm-surface-high); border-radius: 8px; }
-    #chat-log .chat-line {
-      display: block;
-      padding: 2px 10px;
-      border-left: 2px solid transparent;
-      border-radius: 0 6px 6px 0;
-      font-size: 13px;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-wrap: anywhere;
-      transition: background-color 80ms ease;
-    }
-    #chat-log .chat-line:hover { background: rgba(255, 255, 255, 0.03); }
-    #chat-log .chat-ts {
-      color: var(--swarm-outline);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.02em;
-      user-select: none;
-    }
-    #chat-log .chat-flag {
-      display: inline-block;
-      min-width: 1.5em;
-      font-weight: 700;
-      user-select: none;
-    }
-    #chat-log .chat-bracket { color: #3F3F46; user-select: none; }
-    #chat-log .chat-nick { font-weight: 650; letter-spacing: -0.01em; }
-    #chat-log .chat-model {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 7px;
-      padding: 0 7px;
-      border: 1px solid rgba(var(--swarm-primary-rgb), 0.28);
-      border-radius: 999px;
-      background: rgba(var(--swarm-primary-rgb), 0.08);
-      color: #BFDBFE;
-      font-size: 11px;
-      line-height: 17px;
-      white-space: nowrap;
-      vertical-align: 1px;
-    }
+    #view-chat ::-webkit-scrollbar { width: 10px; height: 10px; }
+    #view-chat ::-webkit-scrollbar-thumb { background: #2A2A30; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+    #view-chat ::-webkit-scrollbar-track { background: transparent; }
+    /* channel header (upstream .mhead) */
+    .chat-mhead { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .chat-mhead h1 { font-size: 17px; margin: 0; font-weight: 700; white-space: nowrap; color: var(--text); letter-spacing: -.3px; }
+    .chat-mhead h1 .hash { color: var(--accent); font-weight: 800; }
+    .chat-mhead .sub { color: var(--muted); font-size: 12.5px; }
+    .chat-mhead .grow { flex: 1; }
+    .chat-mhead .as { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+    .chat-mhead .as b { color: var(--text); font-weight: 600; }
+    .chat-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .chat-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px rgba(52,211,153,.18); animation: chatBeat 2s infinite; }
+    @keyframes chatBeat { 50% { box-shadow: 0 0 0 5px rgba(52,211,153,.05); } }
+    /* upstream .badge */
+    #approval-badge { min-width: 20px; height: 20px; border-radius: 99px; padding: 0 7px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--bad); color: #fff; font-variant-numeric: tabular-nums; }
+    #approval-badge[hidden] { display: none !important; }
+    /* node selector: upstream .seg (pill track) + who pills (upstream .pill) */
+    .chat-nodebar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 2px 2px; }
+    #chat-node-tabs { display: inline-flex; background: var(--seg-track); border: 1px solid var(--line); border-radius: 99px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+    #chat-node-tabs button { padding: 4px 13px; border-radius: 99px; color: var(--muted); font-weight: 500; font-size: 12.5px; background: transparent; border: 0; }
+    #chat-node-tabs button:hover { color: var(--text); }
+    #chat-node-tabs button.on { background: var(--sel-bg); color: var(--sel-text); box-shadow: 0 1px 3px var(--shadow); font-weight: 600; }
+    #chat-node-tabs button.offline { opacity: .55; }
+    #chat-who { display: inline-flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    #chat-who button[data-nick] { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 2px 9px; border-radius: 10px; border: 1px solid var(--line2); color: var(--muted); background: var(--panel); font-weight: 500; font-family: var(--mono); }
+    #chat-who button[data-nick]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+    #chat-who button[data-nick].online { color: #A7F3D0; border-color: rgba(52,211,153,.4); }
+    #chat-who button[data-nick].online::before { background: var(--good); }
+    #chat-who button[data-nick]:hover { color: var(--text); border-color: var(--muted); }
+    .chat-traces-toggle { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line2); color: var(--text3); font-size: 12.5px; background: var(--panel); cursor: pointer; white-space: nowrap; }
+    .chat-traces-toggle:hover { background: var(--panel2); color: var(--text); }
+    .chat-traces-toggle input { accent-color: var(--accent); width: 13px; height: 13px; margin: 0; }
+    /* node panel: upstream card */
+    #chat-node-panel { border: 1px solid var(--line) !important; border-radius: 12px !important; background: var(--panel) !important; box-shadow: none !important; }
+    #chat-node-panel h3 { color: var(--text); }
+    /* message stream (upstream .scroll/.msgs/.msg) */
+    #chat-log { background: var(--bg) !important; border: 1px solid var(--line) !important; border-radius: 12px !important; box-shadow: none !important; font-family: var(--sans) !important; padding: 0 !important; }
+    #chat-log .msgs { padding: 10px 0 18px; }
+    #chat-log .msg { display: flex; gap: 8px; padding: 9px 20px 3px; position: relative; border-radius: 0; }
+    #chat-log .msg:hover { background: var(--msg-hover); }
+    #chat-log .msg.cont { padding-top: 1px; }
+    #chat-log .msg.cont .av { visibility: hidden; height: 0; }
+    #chat-log .msg.cont .head { display: none; }
+    #chat-log .msg.mentions-me { background: var(--mention); box-shadow: inset 2px 0 0 var(--warn); }
+    #chat-log .msg .body { min-width: 0; flex: 1; }
+    #chat-log .av { width: 36px; height: 36px; flex: none; border-radius: 8px; display: grid; place-items: center; font-weight: 650; font-size: 13px; color: #fff; background: var(--c, #64748b); margin-top: 2px; font-family: var(--sans); }
+    #chat-log .av.err { background: var(--bad); }
+    #chat-log .av.appr { background: #A855F7; }
+    #chat-log .head { display: flex; align-items: baseline; gap: 8px; min-width: 0; line-height: 22px; white-space: nowrap; flex-wrap: wrap; }
+    #chat-log .head .name { font-size: 15px; font-weight: 700; color: var(--text); }
+    #chat-log .head time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    #chat-log .head .edited { color: var(--faint); font-size: 11.5px; }
+    #chat-log .head .masterpill { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--warn); border: 1px solid rgba(251,191,36,.4); border-radius: 99px; padding: 0 7px; line-height: 16px; }
+    #chat-log .text { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text2); font-size: 15px; line-height: 22px; font-family: var(--sans); }
+    #chat-log .text.long { max-height: 22.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+    #chat-log .more { font-size: 12.5px; color: var(--link); cursor: pointer; background: none; border: 0; padding: 0; font-family: var(--sans); }
+    #chat-log .more:hover { text-decoration: underline; }
+    #chat-log .text code { background: #111114; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+    #chat-log .text pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; margin: 4px 0; white-space: pre-wrap; line-height: 1.5; font-family: var(--mono); font-size: 12.5px; color: var(--text2); overflow-x: auto; }
+    #chat-log .text a { color: var(--link); text-decoration: none; }
+    #chat-log .text a:hover { text-decoration: underline; }
+    #chat-log .at { color: var(--at); background: var(--at-bg); border-radius: 4px; padding: 0 3px; font-weight: 600; white-space: nowrap; }
+    #chat-log .at.at-me { color: #0D0D0F; background: var(--warn); }
+    /* model ref chip (upstream .pill language; our data) */
+    #chat-log .chat-model { display: inline-flex; align-items: center; margin-left: 2px; padding: 0 8px; border: 1px solid rgba(107,159,255,.35); border-radius: 99px; background: rgba(107,159,255,.09); color: #BFDBFE; font-size: 11px; line-height: 18px; white-space: nowrap; vertical-align: 1px; font-family: var(--mono); }
     #chat-log .chat-model-id { color: #7DA2C9; margin-left: 4px; }
-    #chat-log .chat-text { color: #D4D4D8; }
-    #chat-log .chat-line--agent { border-left-color: rgba(var(--swarm-primary-rgb), 0.20); }
-    #chat-log .chat-line--user { border-left-color: rgba(var(--swarm-success-rgb), 0.30); background: rgba(var(--swarm-success-rgb), 0.03); }
-    #chat-log .chat-line--user .chat-text { color: var(--swarm-text); }
-    #chat-log .chat-line--error { border-left-color: var(--swarm-error); background: rgba(var(--swarm-error-rgb), 0.07); }
-    #chat-log .chat-line--error .chat-text { color: #FCA5A5; }
-    #chat-log .chat-line--system { color: var(--swarm-muted); }
-    #chat-log .chat-line--system .chat-text { color: var(--swarm-muted); font-style: italic; }
-    #chat-log .chat-line--approval { border-left-color: var(--swarm-tertiary); background: rgba(var(--swarm-tertiary-rgb), 0.06); }
-    #chat-log .chat-line--trace { border-left-color: var(--swarm-border); }
-    #chat-log .chat-line--trace .chat-text { color: var(--swarm-outline); }
-    #chat-log .chat-mention {
-      padding: 0 3px;
-      border-radius: 3px;
-      background: rgba(var(--swarm-primary-rgb), 0.14);
-      color: #BFDBFE;
-      font-weight: 600;
+    /* attachments (upstream .files/.file/.pics/.pic/.snip) */
+    #chat-log .files { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+    #chat-log .file { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); font-size: 12.5px; color: var(--text); text-decoration: none; }
+    #chat-log .file:hover { background: var(--panel2); }
+    #chat-log .file .k { color: var(--faint); font-size: 11.5px; }
+    #chat-log .pics { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin: 6px 0 2px; }
+    #chat-log .pic { display: block; flex: none; max-width: 100%; padding: 0; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; background: var(--panel2); position: relative; }
+    #chat-log .pic img { display: block; width: 100%; height: 100%; object-fit: contain; max-width: 400px; max-height: 300px; }
+    #chat-log .pic.broken::after { content: "Could not load the picture"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--faint); font-size: 12px; }
+    #chat-log .snip { width: min(640px, 100%); margin: 6px 0 2px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); overflow: hidden; }
+    #chat-log .snip:hover { border-color: rgba(107,159,255,.5); }
+    #chat-log .sh { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; font-size: 13px; min-width: 0; color: var(--text); text-decoration: none; }
+    #chat-log .sh b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    #chat-log .sh .k { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    #chat-log .sh .dl { margin-left: auto; flex: none; color: var(--muted); font-size: 14px; }
+    #chat-log .fx { flex: none; min-width: 32px; height: 18px; padding: 0 5px; border-radius: 4px; font: 800 9.5px/18px var(--sans); letter-spacing: .4px; text-align: center; color: #fff; background: #6B9FFF; text-transform: uppercase; }
+    #chat-log .fx.doc { background: #A855F7; } #chat-log .fx.data { background: #34D399; } #chat-log .fx.diff { background: #14B8A6; } #chat-log .fx.plain { background: #4B5563; }
+    /* foot rows: model bar + traces toggle (upstream .foot) */
+    #chat-log .foot { display: flex; gap: 12px; align-items: center; font-size: 12.5px; margin-top: 5px; min-height: 0; flex-wrap: wrap; font-family: var(--sans); }
+    #chat-log .chat-model-bar { margin-top: 6px; }
+    #chat-log .chat-model-bar .chat-model-label { color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+    #chat-log .chat-model-bar select { height: 28px; border-radius: 99px !important; border: 1px solid rgba(107,159,255,.35) !important; background: rgba(107,159,255,.09) !important; color: #BFDBFE !important; padding: 0 26px 0 10px !important; font-family: var(--mono) !important; font-size: 11.5px !important; max-width: 100%; }
+    #chat-log .chat-model-bar select:hover { border-color: rgba(107,159,255,.55) !important; }
+    #chat-log .trace-toggle { color: var(--muted); font-size: 12.5px; cursor: pointer; user-select: none; background: none; border: 0; padding: 0; font-family: var(--sans); }
+    #chat-log .trace-toggle:hover { color: var(--text); text-decoration: underline; }
+    #chat-log .trace-box { margin: 4px 0 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); padding: 6px 0; }
+    #chat-log .trace-line { display: flex; gap: 8px; padding: 1px 12px; font-family: var(--mono); font-size: 12.5px; line-height: 20px; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+    #chat-log .trace-line time { color: var(--faint); font-variant-numeric: tabular-nums; flex: none; }
+    #chat-log .trace-line .tnick { color: var(--text3); font-weight: 600; flex: none; }
+    /* system + error + approval (upstream .sys; error/approval designed in upstream style) */
+    #chat-log .sys { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: 13px; padding: 5px 20px 5px 64px; font-family: var(--sans); }
+    #chat-log .sys .stamp { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; margin-left: auto; flex: none; }
+    #chat-log .msg.msg-error { background: rgba(239,68,68,.06); box-shadow: inset 2px 0 0 var(--bad); }
+    #chat-log .msg.msg-error .text { color: #FCA5A5; }
+    #chat-log .msg.msg-error .head .name { color: #FCA5A5; }
+    #chat-log .approval-card { margin: 6px 0 2px; border: 1px solid rgba(168,85,247,.45); border-radius: 12px; background: var(--panel); padding: 10px 12px; width: min(640px, 100%); }
+    #chat-log .approval-card .ahead { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    #chat-log .approval-card .ahead .pill { font-size: 11px; padding: 1px 8px; border-radius: 10px; border: 1px solid rgba(168,85,247,.5); color: #D8B4FE; font-weight: 600; }
+    #chat-log .approval-card .ahead .pill.decided { border-color: rgba(52,211,153,.5); color: #6EE7B7; }
+    #chat-log .approval-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    #chat-log .btn { height: 28px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line2); color: var(--text3); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; background: var(--panel); white-space: nowrap; font-family: var(--sans); cursor: pointer; }
+    #chat-log .btn:hover { background: var(--panel2); color: var(--text); }
+    #chat-log .btn.primary { background: rgba(107,159,255,.18); border-color: rgba(107,159,255,.5); color: var(--text); }
+    /* day separator (upstream .daysep with pill) */
+    #chat-log .daysep { display: flex; align-items: center; margin: 16px 20px 6px; }
+    #chat-log .daysep::before, #chat-log .daysep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    #chat-log .daysep span { padding: 2px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text3); font-size: 12.5px; font-weight: 700; }
+    #chat-log .empty { color: var(--muted); padding: 40px; text-align: center; font-family: var(--sans); }
+    #chat-log .chat-sys-note { color: var(--muted); font-family: var(--mono); font-size: 12px; padding: 4px 20px 4px 64px; }
+    /* composer (upstream has no composer - viewer is read-only; designed from its .btn/.seg/.pop language) */
+    #chat-form { gap: 6px !important; }
+    .composer-box { position: relative; display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; padding: 6px; }
+    .composer-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(107,159,255,.12); }
+    #chat-input { flex: 1; min-width: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--text) !important; font-family: var(--sans) !important; font-size: 15px !important; line-height: 22px; padding: 4px 6px !important; border-radius: 8px !important; outline: none; }
+    #chat-input::placeholder { color: var(--faint); }
+    .composer-box .cbtn { height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; font-family: var(--sans); }
+    .composer-box .cbtn:hover { border-color: var(--line2); color: var(--text); background: var(--panel2); }
+    .composer-box .cbtn.primary { background: var(--accent); border-color: var(--accent); color: #081C3A; font-weight: 700; border-radius: 99px; padding: 0 16px; }
+    .composer-box .cbtn.primary:hover { background: #93C5FD; color: #081C3A; }
+    .composer-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 11.5px; color: var(--faint); font-family: var(--mono); padding: 0 4px; }
+    .composer-meta #chat-waiting { color: var(--warn); }
+    .composer-meta #chat-files-label { color: var(--accent-soft); }
+    /* mention suggest (upstream .pop) */
+    #chat-suggest { border-radius: 10px !important; border: 1px solid var(--line2) !important; background: var(--panel) !important; box-shadow: 0 18px 50px var(--shadow) !important; padding: 6px 0; overflow: hidden; }
+    #chat-suggest button { padding: 7px 12px !important; font-family: var(--sans) !important; font-size: 13px !important; color: var(--text3) !important; }
+    #chat-suggest button:hover { background: var(--hover) !important; color: var(--text) !important; }
+    #chat-suggest button[class*="bg-light-surface-container-highest"] { background: rgba(107,159,255,.16) !important; color: var(--text) !important; }
+    @media (pointer: coarse) { #chat-input { font-size: 16px !important; } .composer-box .cbtn { height: 36px; } }
+    @media (hover: none) { #chat-log .msg:hover { background: none; } }
+    @media (max-width: 699px) {
+      .chat-mhead { min-height: 52px; padding: 8px 2px; }
+      .chat-mhead .sub, .chat-mhead .as .pre { display: none; }
+      #chat-who { display: none; }
+      #chat-node-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+      #chat-node-tabs button { flex: none; }
+      #chat-log .msg { padding: 9px 14px 3px; }
+      #chat-log .text { font-size: 16px; line-height: 24px; }
+      #chat-log .head .name { font-size: 16px; }
+      #chat-log .sys { padding: 5px 14px 5px 58px; font-size: 14px; }
+      #chat-log .daysep { margin: 14px 14px 6px; }
+      #chat-log .pic img { max-width: 100%; max-height: 260px; }
     }
-    #chat-log .chat-mention--me { background: rgba(var(--swarm-warning-rgb), 0.16); color: #FDE68A; }
-    #chat-log .chat-day {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 14px 8px 6px;
-      color: var(--swarm-outline);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      user-select: none;
-    }
-    #chat-log .chat-day::before, #chat-log .chat-day::after { content: ""; flex: 1; height: 1px; background: var(--swarm-border); }
-    #chat-log select:focus { outline: 1px solid var(--swarm-primary); outline-offset: 1px; }
-    .chat-model-bar {
-      margin: 2px 10px 8px 30px !important;
-      padding: 0 !important;
-      border: 0 !important;
-      background: transparent !important;
-      gap: 8px !important;
-    }
-    .chat-model-bar .chat-model-label {
-      color: var(--swarm-outline) !important;
-      font-family: "Geist Mono", ui-monospace, monospace !important;
-      font-size: 10px !important;
-      letter-spacing: 0.14em !important;
-      text-transform: uppercase !important;
-    }
-    .chat-model-bar select {
-      border-radius: 999px !important;
-      border: 1px solid rgba(var(--swarm-primary-rgb), 0.28) !important;
-      background: rgba(var(--swarm-primary-rgb), 0.08) !important;
-      color: #BFDBFE !important;
-      padding: 3px 26px 3px 10px !important;
-      font-family: "Geist Mono", ui-monospace, monospace !important;
-      font-size: 11px !important;
-      line-height: 18px !important;
-    }
-    .chat-model-bar select:hover { border-color: rgba(var(--swarm-primary-rgb), 0.5) !important; background: rgba(var(--swarm-primary-rgb), 0.13) !important; }
-    /* ------------------------------------------------ terminal chrome */
-    .term-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border: 1px solid #222833;
-      border-bottom: 0;
-      border-radius: 10px 10px 0 0;
-      background: linear-gradient(180deg, #12161d, #0c0f14);
-      font-family: "Geist Mono", ui-monospace, monospace;
-      font-size: 11px;
-      color: #6b7684;
-      user-select: none;
-    }
-    .term-bar .term-dots { display: inline-flex; gap: 5px; }
-    .term-bar .term-dots i { width: 9px; height: 9px; border-radius: 50%; background: #2b3441; }
-    .term-bar .term-dots i:nth-child(1) { background: #ff5f57; }
-    .term-bar .term-dots i:nth-child(2) { background: #febc2e; }
-    .term-bar .term-dots i:nth-child(3) { background: #28c840; }
-    .term-bar .term-title { color: #8b98a8; letter-spacing: 0.02em; }
-    .term-bar .term-title b { color: #c9d1d9; font-weight: 600; }
-    .term-bar .term-dim { color: #4b5563; }
-    .term-bar .term-live {
-      margin-left: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #34d399;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      font-size: 10px;
-    }
-    .term-bar .term-live::before {
-      content: "";
-      width: 6px; height: 6px; border-radius: 50%;
-      background: #34d399; box-shadow: 0 0 8px #34d399;
-      animation: termPulse 2s ease-in-out infinite;
-    }
-    @keyframes termPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    #chat-log { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
-    .chat-prompt {
-      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-      color: #34d399; font-family: "Geist Mono", ui-monospace, monospace;
-      font-size: 14px; pointer-events: none; z-index: 1;
-    }
-    #chat-input {
-      padding-left: 30px !important;
-      background: #0c0f14 !important;
-      border-color: #222833 !important;
-      font-family: "Geist Mono", ui-monospace, monospace !important;
-      font-size: 12.5px !important;
-    }
-    #chat-input:focus { border-color: #2f5d84 !important; box-shadow: 0 0 0 3px rgba(107, 159, 255, 0.10); }
-    #chat-form > p { font-size: 10.5px !important; letter-spacing: 0.02em; }
     @media (min-width: 1024px) {
       #app-shell.chat-mode { height: 100vh; min-height: 0; overflow: hidden; }
       #app-shell.chat-mode #workspace { height: 100vh; overflow: hidden; }
@@ -610,63 +609,55 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </section>
       </div>
 
-      <!-- Swarm Chat: IRC-style stream -- messages, approvals, traces, errors, files -->
-      <section id="view-chat" class="flex flex-col gap-gutter-md min-h-0" hidden>
-        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-          <div id="chat-node-tabs" class="flex flex-wrap items-center gap-gutter-xs" aria-label="Nodes"></div>
-          <div class="flex flex-wrap items-center gap-gutter-sm">
-            <span id="chat-who" class="hidden lg:inline-flex flex-wrap items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
-            <span id="approval-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-mono text-mono-sm" hidden>0</span>
-            <label class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
-              <input id="chat-show-traces" type="checkbox"> traces
-            </label>
-          </div>
+      <!-- Swarm Chat: upstream-viewer layout (Slack groups) on our data model.
+           IDs and endpoints unchanged: chat-log, chat-form, chat-input, chat-suggest, chat-attach,
+           chat-file, chat-files-label, chat-waiting, chat-who, chat-node-tabs, chat-show-traces,
+           approval-badge, chat-node-panel/title/open/model/mention/sessions, term-host. -->
+      <section id="view-chat" class="flex flex-col min-h-0" hidden>
+        <div class="chat-mhead">
+          <h1><span class="hash">#</span> swarm</h1>
+          <span class="sub">everyone sees · a node only acts when @mentioned</span>
+          <span class="grow"></span>
+          <span class="as"><span class="pre">as</span> <b id="term-host">node</b></span>
+          <span id="approval-badge" title="Pending approvals" hidden>0</span>
+          <label class="chat-traces-toggle" title="Show tool traces under agent replies"><input id="chat-show-traces" type="checkbox"> traces</label>
+          <span class="chat-live" title="Live polling every 3s">Live</span>
         </div>
-        <p class="hidden lg:block font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant -mt-gutter-sm">
-          #swarm · everyone sees; a node only acts when mentioned with @name.
-          Change a node's model with <code class="font-mono text-mono-sm">@node-showmodel</code> or the dropdown it returns.
-        </p>
-        <div id="chat-node-panel" class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm" hidden>
+        <div class="chat-nodebar">
+          <div id="chat-node-tabs" aria-label="Nodes"></div>
+          <span id="chat-who" aria-label="Who is online"></span>
+          <span class="font-mono" style="font-size:11.5px;color:var(--faint,#71717A)">model: <code>@node-showmodel</code> · dropdown on its reply</span>
+        </div>
+        <div id="chat-node-panel" class="rounded-md border p-gutter-md flex flex-col gap-gutter-sm" hidden>
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <h3 id="chat-node-title" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"></h3>
+            <h3 id="chat-node-title" class="font-title text-title-md"></h3>
             <div class="flex flex-wrap items-center gap-gutter-sm">
-              <a id="chat-node-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">OpenCode UI</a>
-              <button id="chat-node-model" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Show model</button>
-              <button id="chat-node-mention" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Mention</button>
+              <a id="chat-node-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border font-label text-label-sm">OpenCode UI</a>
+              <button id="chat-node-model" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border font-label text-label-sm">Show model</button>
+              <button id="chat-node-mention" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border font-label text-label-sm">Mention</button>
             </div>
           </div>
-          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click a session to read its full transcript here.</p>
+          <p class="font-body text-body-sm" style="color:var(--muted,#9CA3AF)">Click a session to read its full transcript here.</p>
           <div id="chat-node-sessions" class="flex flex-col gap-gutter-xs max-h-56 overflow-y-auto"></div>
         </div>
-        <div class="term-bar" aria-hidden="true">
-          <span class="term-dots"><i></i><i></i><i></i></span>
-          <span class="term-title">swarm@<b id="term-host">node</b>:<b>~</b> <span class="term-dim">#swarm · chat stream</span></span>
-          <span class="term-live">live</span>
-        </div>
-        <div id="chat-log" role="log" aria-live="polite" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-[#0d1117] p-gutter-md"></div>
-        <form id="chat-form" class="flex flex-col gap-gutter-sm shrink-0">
-          <div class="flex flex-wrap items-center gap-gutter-sm">
-            <input id="chat-file" type="file" multiple hidden>
-            <button type="button" id="chat-attach" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:border-success">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">attach_file</span> Attach
+        <div id="chat-log" role="log" aria-live="polite" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden"></div>
+        <form id="chat-form" class="flex flex-col shrink-0" style="padding-top:10px">
+          <input id="chat-file" type="file" multiple hidden>
+          <div class="composer-box">
+            <div id="chat-suggest" hidden class="absolute bottom-full left-0 mb-2 w-full max-h-56 overflow-y-auto z-20"></div>
+            <button type="button" id="chat-attach" class="cbtn" title="Attach files">
+              <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">attach_file</span><span>Attach</span>
             </button>
-            <span id="chat-files-label" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
-          </div>
-          <div class="flex items-stretch gap-gutter-sm">
-            <div class="relative flex-1 min-w-0">
-              <div id="chat-suggest" hidden class="absolute bottom-full left-0 mb-1 w-full max-h-56 overflow-y-auto rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-lg z-20"></div>
-              <span class="chat-prompt" aria-hidden="true">❯</span>
-              <input id="chat-input" type="text" placeholder="message #swarm as Rafy… (@rafy-a1 to wake a node)" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
-            </div>
-            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high shrink-0">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
-              <span class="font-label text-label-lg">Send</span>
+            <input id="chat-input" type="text" placeholder="Message #swarm… (@rafy-a1 to wake a node)" autocomplete="off" aria-label="Message #swarm">
+            <button type="submit" class="cbtn primary" title="Send">
+              <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">arrow_upward</span><span>Send</span>
             </button>
           </div>
-          <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            @node · @all · @everyone · @master · @node-showmodel · /help
-            <span id="chat-waiting" class="ml-gutter-sm text-warning"></span>
-          </p>
+          <div class="composer-meta">
+            <span>@node · @all · @everyone · @master · @node-showmodel · /help</span>
+            <span id="chat-files-label"></span>
+            <span id="chat-waiting"></span>
+          </div>
         </form>
       </section>
 
@@ -1160,297 +1151,214 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 }
 </script>
   <script>function renderChat(container, messages, opts) {
+  /* Upstream viewer message rendering (Pranjal2041/swarmchat app.js messageHtml + app.css .msg):
+     sender groups with continuation lines, 36px identity avatars, HH:MM heads, pill day separators,
+     .at mentions, file/pic/snip attachments. Adapted to our schema: kinds system/error/approval/trace,
+     extra.model + extra.model_info model dropdown (data-model-switch), approval buttons
+     (data-approval/data-choice), traces under their parent (trace_of), files[{name,size,url}].
+     All text is inserted as DOM text nodes (no innerHTML for message content), as before. */
   opts = opts || {};
   var me = opts.me || "";
   var showTraces = !!opts.show_traces;
 
-  var PALETTE = [
-    "#6B9FFF", "#34D399", "#A855F7", "#FBBF24", "#EF4444",
-    "#8B6DF8", "#69D6DF", "#F472B6", "#93C5FD", "#FDE68A"
-  ];
-  var RAFY_COLOR = "#F4F4F5";
-
-  function esc(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
+  var PALETTE = ["#6B9FFF", "#34D399", "#A855F7", "#FBBF24", "#EF4444", "#8B6DF8", "#69D6DF", "#F472B6", "#93C5FD", "#FDE68A"];
 
   function hashName(name) {
-    var str = String(name || "");
-    var h = 0;
-    for (var i = 0; i < str.length; i++) {
-      h = ((h << 5) - h) + str.charCodeAt(i);
-      h |= 0;
-    }
+    var str = String(name || ""), h = 0;
+    for (var i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
     return Math.abs(h);
   }
-
-  function colorFor(name) {
-    if (name === "Rafy") return RAFY_COLOR;
-    return PALETTE[hashName(name) % PALETTE.length];
+  function colorFor(name) { return PALETTE[hashName(name) % PALETTE.length]; }
+  function initials(name) {
+    var n = String(name || "?");
+    var m = n.match(/^rafy-([a-z])(\d)$/i);
+    if (m) return (m[1] + m[2]).toUpperCase();
+    var w = n.replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
+    return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0] || "")[1] || "")).toUpperCase();
   }
-
-  function pad2(n) {
-    n = String(n);
-    return n.length < 2 ? "0" + n : n;
-  }
-
-  function formatTime(ts) {
-    var d = new Date(ts);
-    return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-  }
-
+  function pad2(n) { n = String(n); return n.length < 2 ? "0" + n : n; }
+  function formatTime(ts) { var d = new Date(ts); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); } /* upstream clock(): HH:MM */
+  function formatTimeS(ts) { var d = new Date(ts); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
+  function fullTime(ts) { return new Date(ts).toLocaleString(); }
   function formatDay(ts) {
     var d = new Date(ts);
     var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return days[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
   }
-
-  function dayKey(ts) {
-    var d = new Date(ts);
-    return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
-  }
-
+  function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); }
   function humanSize(bytes) {
     var n = Number(bytes) || 0;
     if (n < 1024) return n + " B";
-    var units = ["KB", "MB", "GB", "TB"];
-    var u = -1;
-    var v = n;
-    while (v >= 1024 && u < units.length - 1) {
-      v = v / 1024;
-      u++;
-    }
+    var units = ["KB", "MB", "GB", "TB"], u = -1, v = n;
+    while (v >= 1024 && u < units.length - 1) { v = v / 1024; u++; }
     var fixed = v >= 10 ? v.toFixed(1) : v.toFixed(2);
     return fixed.replace(/\.?0+$/, "") + " " + units[u];
   }
-
-  function isNearBottom(el) {
-    return (el.scrollHeight - el.scrollTop - el.clientHeight) < 40;
-  }
-
-  function makeTextNode(text) {
-    return document.createTextNode(text);
-  }
-
-  function appendHighlightedText(parent, text) {
-    var s = String(text == null ? "" : text);
-    // Mentions, model refs like "(Big Pickle, opencode/big-pickle)" or bare
-    // "opencode/big-pickle" get their own visual tokens so logs scan quickly.
-    var re = /(@[A-Za-z0-9_-]+)|\(([^()\n]{1,60}), ([A-Za-z0-9._:-]+\/[A-Za-z0-9._:-]+)\)|\(([A-Za-z0-9._:-]+) · ([A-Za-z0-9._:-]+)\)|(\b(?:opencode|openai|anthropic|google|deepseek|meta|mistral|xai|qwen|nvidia)\/[A-Za-z0-9._:-]+\b)/g;
-    var last = 0;
-    var m;
-    while ((m = re.exec(s)) !== null) {
-      if (m.index > last) {
-        parent.appendChild(makeTextNode(s.slice(last, m.index)));
-      }
-      if (m[1]) {
-        var token = m[1];
-        var name = token.slice(1);
-        var span = document.createElement("span");
-        span.textContent = token;
-        span.className = "chat-mention" + (name === me ? " chat-mention--me" : "");
-        parent.appendChild(span);
-      } else if (m[2]) {
-        parent.appendChild(makeTextNode("("));
-        parent.appendChild(modelChip(m[2], "· " + m[3].split("/").pop(), m[3]));
-        parent.appendChild(makeTextNode(")"));
-      } else if (m[4]) {
-        parent.appendChild(makeTextNode("("));
-        parent.appendChild(modelChip(m[4], "· " + m[5], m[5]));
-        parent.appendChild(makeTextNode(")"));
-      } else {
-        var parts = m[6].split("/");
-        parent.appendChild(modelChip(parts[parts.length - 1], "· " + parts.slice(0, -1).join("/"), m[6]));
-      }
-      last = re.lastIndex;
-    }
-    if (last < s.length) {
-      parent.appendChild(makeTextNode(s.slice(last)));
-    }
-  }
-
-  function renderAttachments(parent, files) {
-    if (!files || !files.length) return;
-    var wrap = document.createElement("span");
-    wrap.style.marginLeft = "8px";
-    wrap.style.display = "inline-flex";
-    wrap.style.gap = "6px";
-    wrap.style.flexWrap = "wrap";
-    wrap.style.verticalAlign = "middle";
-    for (var i = 0; i < files.length; i++) {
-      var f = files[i] || {};
-      var chip = document.createElement("a");
-      chip.href = f.url || "#";
-      chip.target = "_blank";
-      chip.rel = "noopener noreferrer";
-      chip.style.display = "inline-flex";
-      chip.style.alignItems = "center";
-      chip.style.gap = "6px";
-      chip.style.padding = "1px 6px";
-      chip.style.border = "1px solid var(--swarm-border)";
-      chip.style.borderRadius = "4px";
-      chip.style.background = "var(--swarm-surface-low)";
-      chip.style.color = "#D4D4D8";
-      chip.style.textDecoration = "none";
-      chip.style.fontSize = "12px";
-      chip.style.lineHeight = "1.6";
-
-      var nameSpan = document.createElement("span");
-      nameSpan.textContent = f.name || "file";
-      nameSpan.style.fontWeight = "600";
-      chip.appendChild(nameSpan);
-
-      var sizeSpan = document.createElement("span");
-      sizeSpan.textContent = "(" + humanSize(f.size) + ")";
-      sizeSpan.style.color = "var(--swarm-muted)";
-      sizeSpan.style.fontSize = "11px";
-      chip.appendChild(sizeSpan);
-
-      wrap.appendChild(chip);
-    }
-    parent.appendChild(wrap);
-  }
-
-  function makeLineBase(kind) {
-    var line = document.createElement("div");
-    line.className = "chat-line" + (kind ? " chat-line--" + kind : "");
-    return line;
-  }
-
-  function renderTimestamp(line, ts) {
-    var t = document.createElement("span");
-    t.className = "chat-ts";
-    t.title = new Date(ts).toLocaleString();
-    var b1 = document.createElement("span");
-    b1.className = "ts-bracket"; b1.textContent = "[";
-    var tm = document.createElement("span");
-    tm.className = "ts-time"; tm.textContent = formatTime(ts);
-    var b2 = document.createElement("span");
-    b2.className = "ts-bracket"; b2.textContent = "]";
-    t.appendChild(b1); t.appendChild(tm); t.appendChild(b2);
-    line.appendChild(t);
-    line.appendChild(makeTextNode(" "));
-  }
-
-  function renderNick(line, name) {
-    var open = document.createElement("span");
-    open.className = "chat-bracket";
-    open.textContent = "<";
-    line.appendChild(open);
-
-    var nick = document.createElement("span");
-    nick.className = "chat-nick";
-    nick.textContent = name || "unknown";
-    nick.style.color = colorFor(name);
-    line.appendChild(nick);
-
-    var close = document.createElement("span");
-    close.className = "chat-bracket";
-    close.textContent = "> ";
-    line.appendChild(close);
+  function isNearBottom(el) { return (el.scrollHeight - el.scrollTop - el.clientHeight) < 40; }
+  function extOf(name) { var b = String(name || "").split("/").pop().toLowerCase(), d = b.lastIndexOf("."); return d > 0 ? b.slice(d + 1) : ""; }
+  var PIC_EXT = { png: 1, jpg: 1, jpeg: 1, gif: 1, webp: 1, svg: 1, bmp: 1, avif: 1 };
+  var SNIP_FAMILY = { md: "doc", markdown: "doc", csv: "data", tsv: "data", json: "data", jsonl: "data", diff: "diff", patch: "diff",
+                      txt: "plain", text: "plain", log: "plain", py: "code", js: "code", ts: "code", sh: "code", css: "code", html: "code" };
+  function mentionsMe(msg) {
+    if (!me || (msg.from || "") === me) return false;
+    var list = msg.mentions || [];
+    for (var i = 0; i < list.length; i++) if (list[i] === me) return true;
+    var escMe = String(me).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^\\w-])@" + escMe + "(?![\\w-])").test(msg.text || ""); /* @all still gets the .at token, but only a direct @me tints the row (upstream mentions-me) */
   }
 
   function modelChip(label, detail, hueKey) {
     var chip = document.createElement("span");
     chip.className = "chat-model";
-    chip.style.setProperty("--model-hue", hashName(hueKey || label || "") % 360);
     chip.title = detail ? label + " · " + detail : label;
     var nameEl = document.createElement("span");
-    nameEl.className = "chat-model-name";
     nameEl.textContent = label;
     chip.appendChild(nameEl);
-    if (detail) {
-      var det = document.createElement("span");
-      det.className = "chat-model-id";
-      det.textContent = detail;
-      chip.appendChild(det);
-    }
+    if (detail) { var det = document.createElement("span"); det.className = "chat-model-id"; det.textContent = detail; chip.appendChild(det); }
     return chip;
   }
 
-  function renderModelChip(line, model) {
-    if (!model) return;
-    var id = typeof model === "string" ? model : (model.id || model.modelID);
-    if (!id) return;
-    var label = typeof model === "object" && model.name ? model.name : id;
-    var full = typeof model === "object" && model.providerID ? model.providerID + "/" + id : id;
-    line.appendChild(modelChip(label, label !== id ? id : "", id));
-    line.appendChild(makeTextNode(" "));
-  }
-
-  function renderNormalMessage(msg, traceChildren) {
-    var isUser = (msg.from || "") === "Rafy";
-    var line = makeLineBase(isUser ? "user" : "agent");
-    line.dataset.msgId = msg.id || "";
-    renderTimestamp(line, msg.ts);
-    renderNick(line, msg.from);
-    var mi = (msg.extra || {}).model_info;
-    renderModelChip(line, (msg.extra || {}).model || (mi && mi.current) || null);
-
-    var textWrap = document.createElement("span");
-    textWrap.className = "chat-text";
-    appendHighlightedText(textWrap, msg.text || "");
-    line.appendChild(textWrap);
-
-    renderAttachments(line, msg.files);
-
-    var frag = document.createDocumentFragment();
-    frag.appendChild(line);
-    var modelBar = renderModelBar(msg);
-    if (modelBar) frag.appendChild(modelBar);
-
-    if (traceChildren && traceChildren.length > 0) {
-      var toggle = document.createElement("div");
-      toggle.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
-      toggle.style.fontSize = "12px";
-      toggle.style.padding = "2px 6px 2px 28px";
-      toggle.style.color = "var(--swarm-muted)";
-      toggle.style.cursor = "pointer";
-      toggle.style.userSelect = "none";
-
-      var arrow = document.createElement("span");
-      arrow.textContent = showTraces ? "▾ " : "▸ ";
-      toggle.appendChild(arrow);
-
-      var label = document.createElement("span");
-      label.textContent = traceChildren.length + (traceChildren.length === 1 ? " trace" : " traces");
-      toggle.appendChild(label);
-
-      var tracesBox = document.createElement("div");
-      tracesBox.style.display = showTraces ? "block" : "none";
-      tracesBox.style.marginLeft = "28px";
-      tracesBox.style.borderLeft = "2px solid var(--swarm-border)";
-      tracesBox.style.paddingLeft = "8px";
-
-      for (var i = 0; i < traceChildren.length; i++) {
-        tracesBox.appendChild(renderTraceLine(traceChildren[i]));
+  /* Rich text (upstream inline()/rich()): mentions, model refs, `code`, ```fences```, links.
+     Tokenised into DOM nodes only - message text can never become markup. */
+  function appendRich(parent, text) {
+    var s = String(text == null ? "" : text);
+    var chunks = s.split(/(```[\s\S]*?```)/g);
+    chunks.forEach(function (chunk) {
+      if (chunk.length >= 6 && chunk.indexOf("```") === 0 && chunk.slice(-3) === "```") {
+        var body = chunk.slice(3, -3).replace(/^[^\n]*\n/, ""); /* drop language line, as upstream fence() */
+        var pre = document.createElement("pre");
+        pre.textContent = body;
+        parent.appendChild(pre);
+        return;
       }
-
-      toggle.addEventListener("click", function () {
-        var open = tracesBox.style.display !== "none";
-        tracesBox.style.display = open ? "none" : "block";
-        arrow.textContent = open ? "▸ " : "▾ ";
-      });
-
-      frag.appendChild(toggle);
-      frag.appendChild(tracesBox);
+      appendTokens(parent, chunk);
+    });
+  }
+  function appendTokens(parent, s) {
+    var re = /(@[A-Za-z0-9_-]+)|\(([^()\n]{1,60}), ([A-Za-z0-9._:-]+\/[A-Za-z0-9._:-]+)\)|\(([A-Za-z0-9._:-]+) · ([A-Za-z0-9._:-]+)\)|(\b(?:opencode|openai|anthropic|google|deepseek|meta|mistral|xai|qwen|nvidia)\/[A-Za-z0-9._:-]+\b)|(`[^`\n]+`)|(https?:\/\/[^\s<]+)/g;
+    var last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(s.slice(last, m.index)));
+      if (m[1]) {
+        var span = document.createElement("span");
+        span.textContent = m[1];
+        span.className = "at" + (m[1].slice(1) === me ? " at-me" : "");
+        parent.appendChild(span);
+      } else if (m[2]) {
+        parent.appendChild(document.createTextNode("("));
+        parent.appendChild(modelChip(m[2], "· " + m[3].split("/").pop(), m[3]));
+        parent.appendChild(document.createTextNode(")"));
+      } else if (m[4]) {
+        parent.appendChild(document.createTextNode("("));
+        parent.appendChild(modelChip(m[4], "· " + m[5], m[5]));
+        parent.appendChild(document.createTextNode(")"));
+      } else if (m[6]) {
+        var parts = m[6].split("/");
+        parent.appendChild(modelChip(parts[parts.length - 1], "· " + parts.slice(0, -1).join("/"), m[6]));
+      } else if (m[7]) {
+        var code = document.createElement("code");
+        code.textContent = m[7].slice(1, -1);
+        parent.appendChild(code);
+      } else if (m[8]) {
+        var a = document.createElement("a");
+        a.href = m[8]; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = m[8];
+        parent.appendChild(a);
+      }
+      last = re.lastIndex;
     }
-
-    return frag;
+    if (last < s.length) parent.appendChild(document.createTextNode(s.slice(last)));
   }
 
-  function renderModelBar(msg) {
+  function fileChip(f) {
+    var a = document.createElement("a");
+    a.className = "file"; a.href = f.url || "#"; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.title = "Download " + (f.name || "file");
+    var icon = document.createElement("span"); icon.textContent = "📄"; icon.setAttribute("aria-hidden", "true");
+    var nm = document.createElement("span"); nm.textContent = f.name || "file";
+    var sz = document.createElement("span"); sz.className = "k"; sz.textContent = humanSize(f.size);
+    a.appendChild(icon); a.appendChild(nm); a.appendChild(sz);
+    return a;
+  }
+  /* Upstream filesHtml(): pictures drawn as boxes, text files as snippet cards, the rest as download chips.
+     We have no server preview lines, so the snip card is header-only (see MIGRATION.md). */
+  function renderAttachments(parent, files) {
+    if (!files || !files.length) return;
+    var pics = [], snips = [], rest = [];
+    files.forEach(function (f) {
+      var e = extOf(f.name || f.url || "");
+      if (PIC_EXT[e]) pics.push(f);
+      else if (SNIP_FAMILY[e]) snips.push(f);
+      else rest.push(f);
+    });
+    if (pics.length) {
+      var pw = document.createElement("div"); pw.className = "pics";
+      pics.forEach(function (f) {
+        var a = document.createElement("a");
+        a.className = "pic"; a.href = f.url || "#"; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.title = (f.name || "picture") + " · " + humanSize(f.size);
+        var img = document.createElement("img");
+        img.src = f.url || ""; img.alt = f.name || "picture"; img.loading = "lazy"; img.decoding = "async";
+        img.addEventListener("error", function () { a.classList.add("broken"); img.remove(); });
+        a.appendChild(img); pw.appendChild(a);
+      });
+      parent.appendChild(pw);
+    }
+    snips.forEach(function (f) {
+      var e = extOf(f.name || "");
+      var card = document.createElement("div"); card.className = "snip";
+      var a = document.createElement("a");
+      a.className = "sh"; a.href = f.url || "#"; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.title = "Open " + (f.name || "file");
+      var fx = document.createElement("span"); fx.className = "fx " + (SNIP_FAMILY[e] || "code"); fx.textContent = (e || "file").slice(0, 4);
+      var b = document.createElement("b"); b.textContent = f.name || "file";
+      var k = document.createElement("span"); k.className = "k"; k.textContent = humanSize(f.size);
+      var dl = document.createElement("span"); dl.className = "dl"; dl.textContent = "⭳"; dl.setAttribute("aria-hidden", "true");
+      a.appendChild(fx); a.appendChild(b); a.appendChild(k); a.appendChild(dl);
+      card.appendChild(a); parent.appendChild(card);
+    });
+    if (rest.length) {
+      var fw = document.createElement("div"); fw.className = "files";
+      rest.forEach(function (f) { fw.appendChild(fileChip(f)); });
+      parent.appendChild(fw);
+    }
+  }
+
+  function makeAvatar(name, cls) {
+    var av = document.createElement("span");
+    av.className = "av" + (cls ? " " + cls : "");
+    av.textContent = cls === "err" ? "!" : cls === "appr" ? "?" : initials(name);
+    av.title = name || "";
+    if (!cls) av.style.setProperty("--c", (name === "Rafy") ? "#6B9FFF" : colorFor(name));
+    return av;
+  }
+  function makeHead(msg, showMaster) {
+    var head = document.createElement("div"); head.className = "head";
+    var name = document.createElement("span"); name.className = "name"; name.textContent = msg.from || "unknown";
+    head.appendChild(name);
+    if (showMaster) { var mp = document.createElement("span"); mp.className = "masterpill"; mp.textContent = "master"; head.appendChild(mp); }
+    var mi = (msg.extra || {}).model_info;
+    var model = (msg.extra || {}).model || (mi && mi.current) || null;
+    if (model) {
+      var id = typeof model === "string" ? model : (model.id || model.modelID);
+      if (id) {
+        var label = typeof model === "object" && model.name ? model.name : id;
+        head.appendChild(document.createTextNode(" "));
+        head.appendChild(modelChip(label, label !== id ? "· " + id.split("/").pop() : "", id));
+      }
+    }
+    var t = document.createElement("time");
+    t.title = fullTime(msg.ts); t.textContent = formatTime(msg.ts);
+    head.appendChild(t);
+    if (msg.edited_at) { var ed = document.createElement("span"); ed.className = "edited"; ed.title = "Edited " + fullTime(msg.edited_at); ed.textContent = "(edited)"; head.appendChild(ed); }
+    return head;
+  }
+  function renderModelFoot(msg) {
     var mi = msg.extra && msg.extra.model_info;
     if (!mi || !mi.models || !mi.models.length) return null;
     var bar = document.createElement("div");
-    bar.className = "chat-model-bar";
-    bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;";
+    bar.className = "foot chat-model-bar";
     var label = document.createElement("span");
     label.className = "chat-model-label";
     label.textContent = "model · " + (mi.node || "node");
@@ -1458,17 +1366,12 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     var sel = document.createElement("select");
     sel.setAttribute("data-model-switch", mi.node || "");
     sel.title = "Pick a model for this node's swarm-chat replies";
-    sel.style.cssText = "min-width:220px;max-width:100%;";
-    var cur = mi.current || {};
-    var found = false;
+    var cur = mi.current || {}, found = false;
     (mi.models || []).forEach(function (m) {
       var opt = document.createElement("option");
       opt.value = m.id;
       opt.textContent = m.name + " — " + m.id + (m.status && m.status !== "active" ? " (" + m.status + ")" : "");
-      if (cur.id === m.id && (!cur.providerID || cur.providerID === (m.providerID || "opencode"))) {
-        opt.selected = true;
-        found = true;
-      }
+      if (cur.id === m.id && (!cur.providerID || cur.providerID === (m.providerID || "opencode"))) { opt.selected = true; found = true; }
       sel.appendChild(opt);
     });
     if (!found && cur.id) {
@@ -1482,219 +1385,218 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     return bar;
   }
 
+  function renderNormalMessage(msg, traceChildren, cont) {
+    var wrap = document.createElement("div");
+    wrap.className = "msg" + (cont ? " cont" : "") + (mentionsMe(msg) ? " mentions-me" : "");
+    wrap.dataset.msgId = msg.id || "";
+    wrap.appendChild(makeAvatar(msg.from, ""));
+    var body = document.createElement("div"); body.className = "body";
+    if (!cont) body.appendChild(makeHead(msg, !!(msg.extra && msg.extra.is_master)));
+    else {
+      var mi = (msg.extra || {}).model_info;
+      var model = (msg.extra || {}).model || (mi && mi.current) || null;
+      if (model) {
+        var id = typeof model === "string" ? model : (model.id || model.modelID);
+        if (id) {
+          var label = typeof model === "object" && model.name ? model.name : id;
+          body.appendChild(modelChip(label, "", id));
+          body.appendChild(document.createTextNode(" "));
+        }
+      }
+    }
+    var textDiv = document.createElement("div");
+    var raw = msg.text || "";
+    var expanded = container._expanded && msg.id && container._expanded[msg.id];
+    var isLong = !expanded && (raw.length > 1500 || raw.split("\n").length > 18);
+    textDiv.className = "text" + (isLong ? " long" : "");
+    appendRich(textDiv, raw);
+    body.appendChild(textDiv);
+    if (isLong) {
+      var more = document.createElement("button");
+      more.type = "button"; more.className = "more"; more.textContent = "Show all";
+      more.addEventListener("click", function () {
+        if (!container._expanded) container._expanded = {};
+        if (msg.id) container._expanded[msg.id] = true;
+        textDiv.classList.remove("long"); more.remove();
+      });
+      body.appendChild(more);
+    }
+    renderAttachments(body, msg.files);
+    var foot = renderModelFoot(msg);
+    if (foot) body.appendChild(foot);
+    if (traceChildren && traceChildren.length > 0) {
+      var trow = document.createElement("div"); trow.className = "foot";
+      var toggle = document.createElement("button");
+      toggle.type = "button"; toggle.className = "trace-toggle";
+      toggle.textContent = (showTraces ? "▾ " : "▸ ") + traceChildren.length + (traceChildren.length === 1 ? " trace" : " traces");
+      var tracesBox = document.createElement("div");
+      tracesBox.className = "trace-box";
+      tracesBox.style.display = showTraces ? "block" : "none";
+      traceChildren.forEach(function (tr) { tracesBox.appendChild(renderTraceLine(tr)); });
+      toggle.addEventListener("click", function () {
+        var open = tracesBox.style.display !== "none";
+        tracesBox.style.display = open ? "none" : "block";
+        toggle.textContent = (open ? "▸ " : "▾ ") + traceChildren.length + (traceChildren.length === 1 ? " trace" : " traces");
+      });
+      trow.appendChild(toggle);
+      body.appendChild(trow);
+      body.appendChild(tracesBox);
+    }
+    wrap.appendChild(body);
+    return wrap;
+  }
+
   function renderTraceLine(msg) {
-    var line = makeLineBase("trace");
+    var line = document.createElement("div");
+    line.className = "trace-line";
     line.dataset.msgId = msg.id || "";
-    line.style.fontSize = "12px";
-    renderTimestamp(line, msg.ts);
-    var prefix = document.createElement("span");
-    prefix.className = "chat-flag";
-    prefix.textContent = "·";
-    line.appendChild(prefix);
-    var nick = document.createElement("span");
-    nick.className = "chat-nick";
-    nick.textContent = (msg.from || "trace");
-    nick.style.color = "var(--swarm-muted)";
-    line.appendChild(nick);
-    line.appendChild(makeTextNode(" "));
-    var text = document.createElement("span");
-    text.className = "chat-text";
-    text.textContent = msg.text || "";
-    line.appendChild(text);
+    var t = document.createElement("time"); t.title = fullTime(msg.ts); t.textContent = formatTimeS(msg.ts);
+    var nick = document.createElement("span"); nick.className = "tnick"; nick.textContent = msg.from || "trace";
+    var text = document.createElement("span"); text.textContent = msg.text || "";
+    line.appendChild(t); line.appendChild(nick); line.appendChild(text);
     return line;
   }
 
   function renderSystemMessage(msg) {
-    var line = makeLineBase("system");
+    var line = document.createElement("div");
+    line.className = "sys";
     line.dataset.msgId = msg.id || "";
-    renderTimestamp(line, msg.ts);
-    var star = document.createElement("span");
-    star.className = "chat-flag";
-    star.textContent = "*";
-    star.style.color = "var(--swarm-warning)";
-    line.appendChild(star);
-    var text = document.createElement("span");
-    text.className = "chat-text";
-    text.textContent = msg.text || (msg.from ? (msg.from + " joined") : "system");
-    line.appendChild(text);
+    var text = document.createElement("span"); text.textContent = msg.text || (msg.from ? (msg.from + " joined") : "system");
+    var stamp = document.createElement("span"); stamp.className = "stamp"; stamp.title = fullTime(msg.ts); stamp.textContent = formatTime(msg.ts);
+    line.appendChild(text); line.appendChild(stamp);
     return line;
   }
 
   function renderErrorMessage(msg) {
-    var line = makeLineBase("error");
-    line.dataset.msgId = msg.id || "";
-    renderTimestamp(line, msg.ts);
-    var warn = document.createElement("span");
-    warn.className = "chat-flag";
-    warn.textContent = "!";
-    warn.style.color = "var(--swarm-error)";
-    line.appendChild(warn);
-    renderNick(line, msg.from || "system");
-    var text = document.createElement("span");
-    text.className = "chat-text";
-    text.textContent = msg.text || "";
-    line.appendChild(text);
-    renderAttachments(line, msg.files);
-    return line;
+    var wrap = document.createElement("div");
+    wrap.className = "msg msg-error";
+    wrap.dataset.msgId = msg.id || "";
+    wrap.appendChild(makeAvatar(msg.from || "system", "err"));
+    var body = document.createElement("div"); body.className = "body";
+    body.appendChild(makeHead(msg, false));
+    var textDiv = document.createElement("div"); textDiv.className = "text";
+    appendTokens(textDiv, msg.text || "");
+    body.appendChild(textDiv);
+    renderAttachments(body, msg.files);
+    wrap.appendChild(body);
+    return wrap;
   }
 
+  /* Upstream has no approvals: designed as a .post/.banner-style card with .btn actions,
+     keeping data-approval/data-choice and the decided-label logic identical. */
   function renderApprovalMessage(msg) {
-    var line = makeLineBase("approval");
-    line.dataset.msgId = msg.id || "";
-    renderTimestamp(line, msg.ts);
-    var flag = document.createElement("span");
-    flag.className = "chat-flag";
-    flag.textContent = "?";
-    flag.style.color = "var(--swarm-tertiary)";
-    line.appendChild(flag);
-    renderNick(line, msg.from || "system");
-
-    var text = document.createElement("span");
-    text.className = "chat-text";
-    text.textContent = msg.text || "";
-    line.appendChild(text);
-
-    var actions = document.createElement("span");
-    actions.style.marginLeft = "10px";
-    actions.style.display = "inline-flex";
-    actions.style.gap = "6px";
-    actions.style.flexWrap = "wrap";
-    actions.style.verticalAlign = "middle";
-
+    var wrap = document.createElement("div");
+    wrap.className = "msg" + (mentionsMe(msg) ? " mentions-me" : "");
+    wrap.dataset.msgId = msg.id || "";
+    wrap.appendChild(makeAvatar(msg.from || "system", "appr"));
+    var body = document.createElement("div"); body.className = "body";
+    body.appendChild(makeHead(msg, false));
+    var card = document.createElement("div"); card.className = "approval-card";
+    var ahead = document.createElement("div"); ahead.className = "ahead";
+    var pill = document.createElement("span");
+    pill.className = "pill" + (msg.status === "decided" ? " decided" : "");
+    pill.textContent = msg.status === "decided" ? "decided" : "approval needed";
+    ahead.appendChild(pill);
+    card.appendChild(ahead);
+    var textDiv = document.createElement("div"); textDiv.className = "text";
+    appendRich(textDiv, msg.text || "");
+    card.appendChild(textDiv);
+    var imgs = ((msg.extra || {}).images || []).slice();
+    if ((msg.extra || {}).image_url) imgs.push(msg.extra.image_url);
+    if (imgs.length) {
+      var pw = document.createElement("div"); pw.className = "pics";
+      imgs.forEach(function (src) {
+        var a = document.createElement("a");
+        a.className = "pic"; a.href = src; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = "Approval image";
+        var img = document.createElement("img");
+        img.src = src; img.alt = "Approval image"; img.loading = "lazy"; img.decoding = "async";
+        img.addEventListener("error", function () { a.classList.add("broken"); img.remove(); });
+        a.appendChild(img); pw.appendChild(a);
+      });
+      card.appendChild(pw);
+    }
     if (msg.status === "decided") {
-      var decided = document.createElement("span");
-      decided.style.color = "var(--swarm-success)";
-      decided.style.fontWeight = "600";
       var chosenLabel = msg.choice || "decided";
-      if (msg.options && msg.options.length) {
-        for (var i = 0; i < msg.options.length; i++) {
-          if (msg.options[i] && msg.options[i].id === msg.choice) {
-            chosenLabel = msg.options[i].label || msg.choice;
-            break;
-          }
-        }
-      }
-      decided.textContent = "[decided: " + chosenLabel + "]";
-      actions.appendChild(decided);
+      (msg.options || []).forEach(function (o) { if (o && o.id === msg.choice) chosenLabel = o.label || msg.choice; });
+      var dec = document.createElement("div"); dec.className = "foot";
+      var sp = document.createElement("span");
+      sp.style.color = "var(--good)"; sp.style.fontWeight = "600";
+      sp.textContent = "Decided: " + chosenLabel;
+      dec.appendChild(sp); card.appendChild(dec);
     } else {
-      var options = msg.options || [];
-      for (var j = 0; j < options.length; j++) {
-        var opt = options[j] || {};
+      var actions = document.createElement("div"); actions.className = "approval-actions";
+      (msg.options || []).forEach(function (opt, idx) {
         var btn = document.createElement("button");
         btn.type = "button";
+        btn.className = "btn" + (idx === 0 ? " primary" : "");
         btn.textContent = opt.label || opt.id || "Option";
         btn.setAttribute("data-approval", msg.approval_id || "");
         btn.setAttribute("data-choice", opt.id || "");
-        btn.style.fontFamily = "inherit";
-        btn.style.fontSize = "12px";
-        btn.style.padding = "2px 10px";
-        btn.style.borderRadius = "999px";
-        btn.style.border = "1px solid rgba(var(--swarm-primary-rgb), 0.35)";
-        btn.style.background = "rgba(var(--swarm-primary-rgb), 0.10)";
-        btn.style.color = "#BFDBFE";
-        btn.style.cursor = "pointer";
         actions.appendChild(btn);
-      }
+      });
+      card.appendChild(actions);
     }
-
-    line.appendChild(actions);
-    return line;
+    body.appendChild(card);
+    wrap.appendChild(body);
+    return wrap;
   }
 
-  // Prepare container
   var shouldStick = isNearBottom(container);
-  // If container is empty/new, stick to bottom
-  if (container.scrollHeight <= container.clientHeight + 1) {
-    shouldStick = true;
-  }
-
+  if (container.scrollHeight <= container.clientHeight + 1) shouldStick = true;
+  var prevTop = container.scrollTop; /* preserve read position across the 3s poll re-render (original jumped to top) */
   container.innerHTML = "";
-  container.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', monospace";
-  container.style.background = "var(--swarm-bg)";
-  container.style.color = "#D4D4D8";
-  container.style.padding = "10px 12px";
-  container.style.overflowY = "auto";
-  container.style.overflowX = "hidden";
+  container.style.cssText = ""; /* layout lives in CSS now (upstream .scroll), not inline mono styles */
+  if (!container._expanded) container._expanded = {};
 
-  // Index trace messages by trace_of
-  var tracesByParent = {};
-  var topLevel = [];
-  for (var i = 0; i < (messages || []).length; i++) {
-    var m = messages[i] || {};
+  var tracesByParent = {}, topLevel = [];
+  (messages || []).forEach(function (m) {
     if (m.kind === "trace" && m.trace_of) {
       if (!tracesByParent[m.trace_of]) tracesByParent[m.trace_of] = [];
       tracesByParent[m.trace_of].push(m);
-    } else {
-      topLevel.push(m);
-    }
-  }
+    } else topLevel.push(m);
+  });
 
-  var lastDay = null;
-  for (var k = 0; k < topLevel.length; k++) {
-    var msg = topLevel[k];
+  var msgs = document.createElement("div"); msgs.className = "msgs";
+  if (!topLevel.length) {
+    var empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "No messages yet.";
+    msgs.appendChild(empty);
+  }
+  var lastDay = null, prev = null;
+  topLevel.forEach(function (msg) {
     var dk = dayKey(msg.ts);
     if (dk !== lastDay) {
-      lastDay = dk;
-      var sep = document.createElement("div");
-      sep.className = "chat-day";
-      sep.textContent = formatDay(msg.ts);
-      container.appendChild(sep);
+      lastDay = dk; prev = null;
+      var sep = document.createElement("div"); sep.className = "daysep";
+      var sp = document.createElement("span"); sp.textContent = formatDay(msg.ts);
+      sep.appendChild(sp); msgs.appendChild(sep);
     }
-
-    var node;
-    if (msg.kind === "system") {
-      node = renderSystemMessage(msg);
-    } else if (msg.kind === "error") {
-      node = renderErrorMessage(msg);
-    } else if (msg.kind === "approval") {
-      node = renderApprovalMessage(msg);
-    } else if (msg.kind === "trace") {
-      // Trace without a valid parent in top-level context; render dimly.
-      node = renderTraceLine(msg);
-    } else {
-      var children = tracesByParent[msg.id] || [];
-      node = renderNormalMessage(msg, children);
+    var node, normal = (msg.kind !== "system" && msg.kind !== "error" && msg.kind !== "approval" && msg.kind !== "trace");
+    if (msg.kind === "system") node = renderSystemMessage(msg);
+    else if (msg.kind === "error") node = renderErrorMessage(msg);
+    else if (msg.kind === "approval") node = renderApprovalMessage(msg);
+    else if (msg.kind === "trace") node = renderTraceLine(msg);
+    else {
+      var cont = !!(prev && normal && prev.from === msg.from && (msg.ts - prev.ts) < 300000 && dayKey(prev.ts) === dk);
+      node = renderNormalMessage(msg, tracesByParent[msg.id] || [], cont);
     }
+    msgs.appendChild(node);
+    prev = normal ? msg : null;
+  });
+  container.appendChild(msgs);
 
-    container.appendChild(node);
-  }
-
-  // Render orphan traces (trace_of points to missing parent) at end, grouped minimally
-  // Collect ids that were rendered as children
-  var renderedTraceIds = {};
-  for (var p in tracesByParent) {
-    if (Object.prototype.hasOwnProperty.call(tracesByParent, p)) {
-      // only mark as rendered if parent exists in topLevel
-      var parentExists = false;
-      for (var t = 0; t < topLevel.length; t++) {
-        if (topLevel[t].id === p) { parentExists = true; break; }
-      }
-      if (parentExists) {
-        var arr = tracesByParent[p];
-        for (var r = 0; r < arr.length; r++) {
-          renderedTraceIds[arr[r].id] = true;
-        }
-      }
+  var rendered = {};
+  topLevel.forEach(function (t) {
+    (tracesByParent[t.id] || []).forEach(function (tr) { rendered[tr.id] = true; });
+  });
+  (messages || []).forEach(function (mm) {
+    if (mm.kind === "trace" && !rendered[mm.id]) {
+      var parentInTop = topLevel.some(function (t) { return t.id === mm.trace_of; });
+      if (!parentInTop) container.firstChild && container.firstChild.appendChild(renderTraceLine(mm));
     }
-  }
-  // Any trace messages not rendered (orphan parents) - show as plain trace lines
-  for (var q = 0; q < (messages || []).length; q++) {
-    var mm = messages[q] || {};
-    if (mm.kind === "trace" && !renderedTraceIds[mm.id]) {
-      // Check if its parent was in topLevel; if so it was rendered. If not, render orphan.
-      var parentInTop = false;
-      for (var tt = 0; tt < topLevel.length; tt++) {
-        if (topLevel[tt].id === mm.trace_of) { parentInTop = true; break; }
-      }
-      if (!parentInTop) {
-        container.appendChild(renderTraceLine(mm));
-      }
-    }
-  }
+  });
 
-  if (shouldStick) {
-    container.scrollTop = container.scrollHeight;
-  }
+  if (shouldStick) container.scrollTop = container.scrollHeight;
+  else container.scrollTop = Math.min(prevTop, Math.max(0, container.scrollHeight - container.clientHeight));
 }
 </script>
   <script>
@@ -1953,7 +1855,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
           var b = document.createElement('button');
           b.type = 'button'; b.setAttribute('data-nick', '@' + n.name);
           b.title = n.is_master ? 'master' : (n.role || 'servant');
-          b.className = 'mr-1 inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm ' + (n.online ? 'text-success' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+          b.className = (n.online ? 'online' : 'offline');
           b.textContent = '@' + n.name + (n.is_master ? '*' : '');
           el.appendChild(b);
         });
@@ -1965,9 +1867,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         box.innerHTML = '';
         var all = document.createElement('button');
         all.type = 'button'; all.textContent = 'All';
-        all.className = 'px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm ' + (activeNode === null
-          ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
-          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+        all.className = activeNode === null ? 'on' : '';
         all.addEventListener('click', function () {
           activeNode = null;
           document.getElementById('chat-node-panel').hidden = true;
@@ -1977,9 +1877,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         (who || []).forEach(function (n) {
           var b = document.createElement('button');
           b.type = 'button'; b.textContent = n.name + (n.is_master ? '*' : '');
-          b.className = 'px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm ' + (activeNode === n.name
-            ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
-            : (n.online ? 'text-success' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'));
+                    b.className = (activeNode === n.name ? 'on' : '') + (n.online ? ' online' : ' offline');
           b.addEventListener('click', function () { openNode(n.name); });
           box.appendChild(b);
         });
@@ -2680,7 +2578,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       });
       var runsSubtitleHTML = document.getElementById('page-subtitle').innerHTML;
       var VIEW_META = {
-        chat: 'IRC stream · mention a node to wake it · approvals, traces, errors and files all live here',
+        chat: 'mention a node to wake it · approvals, traces, errors and files all live here',
         monitor: 'Errors, nodes, evaluations, cost and files in one place',
         swarm: 'Master lease, nodes, remote commands and node bootstrap',
         credentials: 'age-encrypted secrets · grant, revoke, reveal or rotate'
