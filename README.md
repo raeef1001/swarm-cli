@@ -1,83 +1,176 @@
 # swarm-cli
 
-One command turns any Linux instance into a node of the Rafy agent swarm.
-This repo is the **boilerplate** needed to recreate or extend the system:
-CLI (`swarm`), `swarmlib`, the dashboard, systemd units, and a host provisioner.
+The Rafy swarm starter kit: one command turns any Linux instance into a node of
+a self-hosted coding-agent swarm, and this repo contains all the boilerplate
+needed to recreate or extend the system.
 
-## Files
+## What is in this repo
 
-- `swarm`, `swarmlib/` — CLI, truth store, OpenCode HTTP dispatch, orchestrator,
-  Redis chat + session backup, WireGuard mesh, age-encrypted secrets, GitHub
-  bootstrap/secret recovery.
-- `dashboard/` — live control plane (chat, swarm tasks/progress, topology map,
-  credentials, approvals, traces).
-- `systemd/` — OpenCode worker, dashboard, 2-minute truth sync, 5-minute
-  session backup to Redis.
-- `scripts/provision.sh` — idempotent OS packages + OpenCode binary/config.
-- `install.sh` — one-command installer.
+| Path | Purpose |
+|---|---|
+| `swarm` | The CLI (`up`, `join`, `run`, `tasks`, `task`, `secret`, `mesh`, `session`, `dashboard`, `sync`, `context`, ...) |
+| `swarmlib/` | Core library: git-backed truth store, node registry + master lease, OpenCode HTTP dispatch, orchestrator, Redis chat, session backups, WireGuard mesh, age-encrypted credentials, GitHub secret recovery |
+| `dashboard/server.py` | Dashboard backend (stdlib Python): chat, swarm state, task progress, topology, credentials, approvals, OpenCode session transcripts, fresh pairing redirects |
+| `dashboard/index.html` | Dashboard UI: Swarm Chat, Swarm & Keys, goal runner + progress bars, live system map, sessions viewer, approvals, traces, costs |
+| `systemd/` | Units/timers: OpenCode worker, dashboard, 2-minute truth sync, 5-minute session backup to Redis |
+| `scripts/provision.sh` | Idempotent host setup: OS packages, OpenCode binary/config, forwarding |
+| `install.sh` | One-command installer: downloads/copies boilerplate, installs units, optionally joins the swarm |
+
+## Architecture in plain terms
+
+- **5 nodes** share a private WireGuard mesh `10.77.0.0/24`.
+- One node holds the **master lease** (`registry/master.json`, TTL 300s,
+  heartbeat every 2 minutes via `swarm-sync.timer`). The master is a role, not a
+  fixed machine: any node can claim it with `swarm master` once the lease expires
+  (or with `--force`).
+- **Truth store** = a private git repo (`<owner>/swarm-truth`) mirrored to GitHub.
+  Each node writes only its own registry file (`registry/nodes/<node>.json`) so
+  rebases don't conflict. It stores nodes, master lease, tasks, events, and
+  age-encrypted credentials.
+- **OpenCode** runs on every node (`:4096`, vultr uses `:49374`) and is driven
+  by the master over its HTTP API using a shared OpenCode password.
+- **Swarm chat + session backups are Redis-backed** on `rafy-a3`
+  (`10.77.0.4:6379`, private mesh). Chat messages live in Redis lists/hashes for
+  millisecond latency; the old file-backed chat is only a fallback and is
+  migrated automatically. Every node snapshots its OpenCode SQLite DB to Redis
+  every 5 minutes (`swarm session list/get`). Redis has AOF persistence enabled.
+- **Recovery secrets** live in a separate private repo `<owner>/swarm-secrets`:
+  `age.key`, `opencode-password` (shared OpenCode server password),
+  `redis.password`, `swarm.token`, `vultr.env`. A fresh node only needs a GitHub
+  token to restore everything.
 
 ## Fresh master (from scratch)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/raeef1001/swarm-cli/main/install.sh | bash
-swarm up --repo https://github.com/raeef1001/swarm-truth.git --token <github-token>
+swarm up --repo https://github.com/<owner>/swarm-truth.git --token <github-token>
 ```
 
-`swarm up` clones the private truth repo, restores recovery secrets from
-`<owner>/swarm-secrets` (`age.key`, shared OpenCode password, Redis password,
-swarm token, Vultr env), starts OpenCode + dashboard, and claims the master lease.
+`swarm up`:
+1. clones the private truth repo with the token,
+2. restores recovery secrets from `<owner>/swarm-secrets` into `/root/fleet/secrets` and `/root/.config/opencode`,
+3. starts/restarts OpenCode and the dashboard if needed,
+4. claims the master lease and prints the dashboard/OpenCode URLs.
 
-## Add a new node (one command)
+## Add a new node (one command, no SSH needed)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/raeef1001/swarm-cli/main/install.sh | \
-  bash -s -- --repo https://github.com/raeef1001/swarm-truth.git \
+  bash -s -- --repo https://github.com/<owner>/swarm-truth.git \
             --token <github-token> --name rafy-a5
 ```
 
-Then on the master/nodes sync the WireGuard mesh:
+This installs packages/OpenCode/CLI/dashboard/systemd units, clones truth,
+restores shared secrets, registers the node as a servant, and starts services.
+After adding a node, run `swarm mesh sync` on existing nodes to distribute the
+WireGuard config.
 
-```bash
-swarm mesh sync
-```
-
-## Add a node without the installer (existing server)
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/raeef1001/swarm-cli/main/install.sh | \
-  bash -s -- --no-provision --repo https://github.com/raeef1001/swarm-truth.git \
-            --token <github-token> --name rafy-a5
-```
+Installer options:
+- `--join <master-ip>` — legacy SSH join path (use `--with-key` to copy `age.key` over SSH)
+- `--repo <url> --token <token>` — bootstrap via GitHub, no SSH to master
+- `--name <node>` — persist node name in `/root/fleet/node-name`
+- `--secrets-repo <owner/repo>` — override recovery repo (default `<owner>/swarm-secrets`)
+- `--no-provision` — skip package/OpenCode installation
+- `--no-systemd` — skip unit installation/start
 
 ## Recreate the whole swarm after disaster
 
-1. Provision one machine with the installer command above.
-2. On it: `swarm up --repo https://github.com/raeef1001/swarm-truth.git --token <github-token>`.
-3. On each new worker: run the "Add a new node" installer command with a unique `--name`.
-4. `swarm mesh sync` after adding a node (uses truth registry, allocates mesh IPs).
-5. Restore session databases if needed:
+1. Provision one machine with the installer above.
+2. Run `swarm up --repo https://github.com/<owner>/swarm-truth.git --token <github-token>` on it.
+3. On each new worker run the one-command installer with a unique `--name`.
+4. Run `swarm mesh sync` after adding nodes.
+5. Restore session databases when needed:
+   ```bash
+   swarm session list
+   swarm session get rafy-a3 --out /tmp/opencode/session-rafy-a3.db
+   ```
+6. Re-grant encrypted credentials to nodes as needed (`swarm secret list`,
+   `swarm secret grant <name> <node>`). The shared `age.key` is restored from
+   the private recovery repo, so existing grants remain decryptable.
 
+## Dashboard
+
+Open the dashboard over its allowed IP/port (see private `swarm-truth` README
+for the current URL). Visiting `/` sets an `HttpOnly`, `SameSite=Lax` cookie used
+to authorize browser POSTs; local requests work without the cookie.
+
+Views:
+- **Swarm Chat** — `#swarm`, mention routing (`@node`, `@all`, `@master`), files, approvals, traces. Backed by Redis.
+- **Swarm & Keys** — master lease, node cards (OpenCode UI fresh pairing links, sessions transcript viewer), **“Give the master a goal — the swarm plans and runs it”** form with live per-task progress bars and per-step chips, single-node dispatch, credentials (age-encrypted metadata; secret values only via local/reveal controls), bootstrap panel.
+- **Monitor → Topology** — live system map: browser, master dashboard/OpenCode, workers, GitHub truth repo, Redis chat + session backups, health and backup freshness, task progress; plus node registry table.
+- **Agent Runs**, **Approvals**, **Traces**, **Errors**, **Evaluations**, **Cost**, **Files**.
+- Fresh **OpenCode UI** pairing buttons generate one-time `/auth/connect/<code>` links via `/api/swarm/pair-go/<node>` (cookie-authenticated).
+
+## Orchestrator: give the master a goal
+
+CLI:
 ```bash
-swarm session list
-swarm session get rafy-a3 --out /tmp/opencode/session-rafy-a3.db
+swarm run "check disk space on every node and summarize"
+swarm tasks --watch
+swarm tasks <task-id>
 ```
 
-## Commands
+or dashboard Swarm view → “Run with swarm”.
 
-`up`, `join` (SSH or `--repo` GitHub), `run "<goal>"` (master plans + dispatches
-across swarm with progress bars), `tasks [--watch]`, `task`, `task-status`,
-`status`, `nodes`, `secret`, `mesh`, `sync`, `session`, `dashboard`, `context`.
+Flow:
+1. Creates a parent task record (`kind: goal`) in the truth store.
+2. Master's local OpenCode is asked for a compact JSON plan (1–5 self-contained
+   steps assigned across registered nodes). If planning fails or is unavailable,
+   it falls back to a single step on the master.
+3. Each step dispatches to its node via OpenCode HTTP, with one retry on another
+   online node when available.
+4. Parent task records `steps[]` with status/session/result, updates `progress`
+   (0–100), and emits status messages to swarm chat.
+5. Final summary is stored in the parent task result and posted to chat.
 
-## Swarm chat + session backups on Redis
+## Useful commands
 
-Chat messages are stored in Redis (`10.77.0.4:6379`, password from
-`/root/fleet/secrets/redis.password`) for fast reads/writes; the old file store
-is only a fallback and is migrated automatically. Every node snapshots its
-OpenCode SQLite DB into Redis every 5 minutes.
+```bash
+swarm status                      # master lease, nodes, credentials, tasks with progress
+swarm nodes list
+swarm nodes add <name> --host <ip> --port 4096
+swarm task "do X" --node rafy-a1 [--agent name] [--wait]
+swarm task-status <task-id>
+swarm session backup --force      # snapshot this node's OpenCode DB to Redis
+swarm session list
+swarm session get <node> --out /tmp/opencode/session.db
+swarm secret set NAME --service svc --stdin --grant rafy-a1
+swarm secret list | grant NAME NODE | revoke NAME
+swarm mesh status | join | sync | up | down
+swarm sync                        # pull --rebase + push truth, heartbeat, refresh AGENTS.md
+swarm context [--install]
+swarm dashboard
+```
 
-## Recovery secrets
+Master lease failover (manual today):
+```bash
+swarm master            # claim if lease expired
+swarm master --force    # take over an active lease
+swarm release
+```
 
-`<owner>/swarm-secrets` is a **private** repo holding the files a fresh node
-needs before it can read anything: `age.key`, `opencode-password` (the shared
-OpenCode server password), `redis.password`, `swarm.token`, `vultr.env`.
-Only the GitHub token is needed to bootstrap; keep it safe.
+## Redis keys
+
+- `swarm:chat:messages` — list of JSON chat messages (trimmed to last 10,000)
+- `swarm:chat:msg` — hash `message-id -> JSON`
+- `swarm:chat:migrated` — migration marker from legacy `chat/messages/*.json`
+- `swarm:session:<node>:latest` — gzipped SQLite snapshot of that node's OpenCode DB
+- `swarm:sessions` — hash `node -> backup metadata {ts, sha256, size, db_size}`
+
+Connection settings come from `SWARM_REDIS_HOST` (default `10.77.0.4`),
+`SWARM_REDIS_PORT` (default `6379`), and password file
+`/root/fleet/secrets/redis.password`.
+
+## Current limits / notes
+
+- **Failover is manual**: if the master machine dies, another node must run
+  `swarm master` after lease expiry (or `--force`); there is no automatic election yet.
+- **Redis is a single instance** on `rafy-a3` with AOF persistence, but no
+  replica. If that machine is lost, chat/session-backup access stops until it
+  recovers or is rebuilt.
+- **Planner depends on master's OpenCode/model quota**; failure falls back to a
+  single step on the master.
+- **Legacy chat history**: older file-backed messages may contain past secrets in
+  plain text; rotate anything sensitive.
+- **Secret hygiene**: never commit plaintext secrets to `swarm-cli` or
+  `swarm-truth`. Recovery files belong only in the private `swarm-secrets` repo.
