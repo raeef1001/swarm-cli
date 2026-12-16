@@ -74,6 +74,7 @@ def join(t, name=None):
                                port=old.get("port"),
                                role=old.get("role", "servant"),
                                wg_pubkey=pub, wg_ip=ip)
+    t.sync()  # share the new key/address with the rest of the swarm
     return {"name": name, "wg_pubkey": pub, "wg_ip": ip}
 
 

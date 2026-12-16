@@ -206,7 +206,9 @@ def cmd_enroll(a):
 
 def cmd_join(a):
     master = a.master
-    name = a.name or registry.node_name()
+    if a.name:
+        registry.set_node_name(a.name)
+    name = registry.node_name()
     t = Truth()
     age_pub = sec.ensure_identity()
     if not t.exists(".git"):
@@ -226,6 +228,7 @@ def cmd_join(a):
     t.sync()
     registry.register_node(t, name, host=registry.local_ip(), port=4096,
                            role="servant", age_pubkey=age_pub)
+    t.sync()
     if a.with_key:
         os.makedirs("/root/fleet/secrets", mode=0o700, exist_ok=True)
         r = subprocess.run(scp_cmd(master, "/root/fleet/secrets/age.key", "/root/fleet/secrets/age.key"),
@@ -379,6 +382,8 @@ def cmd_secret(a):
 
 def cmd_up(a):
     """One command on any instance: pull the truth from GitHub, become master, open OpenCode."""
+    if getattr(a, "name", None):
+        registry.set_node_name(a.name)
     t = Truth()
     repo = a.repo or os.environ.get("SWARM_REPO")
     if not t.exists(".git"):
@@ -449,6 +454,10 @@ def cmd_mesh(a):
         if not a.no_up:
             print(json.dumps(mesh.up(t, name)))
     elif a.action in ("up", "sync"):
+        try:
+            t.sync()
+        except Exception:
+            pass
         print(json.dumps(mesh.up(t, name)))
     elif a.action == "down":
         print(json.dumps(mesh.down()))
@@ -544,6 +553,7 @@ def build_parser():
     s = sub.add_parser("up", help="pull from GitHub, become master, open OpenCode on this node")
     s.add_argument("--repo")
     s.add_argument("--token")
+    s.add_argument("--name", help="node name to persist (default: hostname)")
     s.add_argument("--force", action="store_true", help="take over an active master lease")
     s.add_argument("--ttl", type=int, default=300)
     s.add_argument("--no-open", action="store_true", help="do not create a web UI pairing link")

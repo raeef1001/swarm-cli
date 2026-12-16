@@ -16,8 +16,28 @@ CONFIG = "config/swarm.json"
 
 
 # ---------------------------------------------------------------------- identity
+NODE_NAME_FILE = os.environ.get("SWARM_NODE_FILE", "/root/fleet/node-name")
+
+
 def node_name():
-    return os.environ.get("SWARM_NODE_NAME") or socket.gethostname()
+    n = os.environ.get("SWARM_NODE_NAME")
+    if n:
+        return n
+    try:
+        with open(NODE_NAME_FILE) as f:
+            n = f.read().strip()
+        if n:
+            return n
+    except OSError:
+        pass
+    return socket.gethostname()
+
+
+def set_node_name(name):
+    os.makedirs(os.path.dirname(NODE_NAME_FILE), exist_ok=True)
+    with open(NODE_NAME_FILE, "w") as f:
+        f.write(name.strip() + "\n")
+    return name.strip()
 
 
 def local_ip():

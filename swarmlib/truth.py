@@ -205,6 +205,10 @@ class Truth:
         if not url:
             return {"ok": True, "skipped": "no origin remote"}
         with self.lock():
+            # keep the worktree clean: nodes push into it over ssh (updateInstead)
+            if self.git("status", "--porcelain", check=False).stdout.strip():
+                self.git("add", "-A")
+                self.git("commit", "-q", "-m", "sync: pending state", check=False)
             pull = self.git("pull", "--rebase", "--autostash", check=False)
             push = self.git("push", check=False)
         return {
