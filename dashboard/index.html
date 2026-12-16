@@ -37,6 +37,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;family=Geist:wght@400;500;600&amp;family=Sora:wght@600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
+    /* Shared design tokens - the Agent Runs page is the reference surface. */
+    :root {
+      --swarm-bg: #0D0D0F;
+      --swarm-surface-lowest: #111114;
+      --swarm-surface-low: #161619;
+      --swarm-surface: #1B1B1F;
+      --swarm-surface-high: #222227;
+      --swarm-border: #27272B;
+      --swarm-outline: #52525B;
+      --swarm-muted: #9CA3AF;
+      --swarm-text: #F4F4F5;
+      --swarm-primary: #6B9FFF;
+      --swarm-secondary: #8B6DF8;
+      --swarm-tertiary: #A855F7;
+      --swarm-success: #34D399;
+      --swarm-warning: #FBBF24;
+      --swarm-error: #EF4444;
+      --swarm-primary-rgb: 107, 159, 255;
+      --swarm-success-rgb: 52, 211, 153;
+      --swarm-warning-rgb: 251, 191, 36;
+      --swarm-error-rgb: 239, 68, 68;
+      --swarm-tertiary-rgb: 168, 85, 247;
+    }
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
       box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
@@ -63,19 +86,124 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     #chat-log, #chat-form, #chat-node-panel { box-shadow: 0 12px 32px -24px rgba(0, 0, 0, 0.9); }
     button, input, select, a { transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }
     button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #6B9FFF; outline-offset: 2px; }
+    /* ------------------------------------------------ Beautiful UI v2 skin */
+    :root { color-scheme: dark; }
+    ::selection { background: rgba(107, 159, 255, 0.28); }
+    * { scrollbar-width: thin; scrollbar-color: #2b313a transparent; }
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-thumb { background: #2b313a; border-radius: 8px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    aside { background: #0e0e11 !important; border-color: #1f1f24 !important; }
+    #side-nav .nav-item {
+      border: 1px solid transparent;
+      color: #9ca3af !important;
+      transition: color .12s ease, background .12s ease, border-color .12s ease;
+    }
+    #side-nav .nav-item:hover { color: #e5e7eb !important; background: rgba(255, 255, 255, 0.035) !important; border-color: #26262c; }
+    #side-nav .nav-item.nav-active {
+      color: #eef3ff !important;
+      background: linear-gradient(90deg, rgba(107, 159, 255, 0.16), rgba(107, 159, 255, 0.04)) !important;
+      border-color: rgba(107, 159, 255, 0.30);
+      box-shadow: inset 2px 0 0 #6B9FFF;
+    }
+    header h1 { letter-spacing: -0.025em; }
+    article { border-color: #232329 !important; }
+    article:hover { border-color: #2e2e37 !important; }
+    input, select, textarea { background-color: #0f0f13 !important; border-color: #26262c !important; }
+    input:hover, select:hover, textarea:hover { border-color: #34343d !important; }
+    input:focus, select:focus, textarea:focus { border-color: #3b5f8a !important; box-shadow: 0 0 0 3px rgba(107, 159, 255, 0.10); }
+    button:not(.nav-item):not(.monitor-tab) { transition: border-color .12s ease, background .12s ease, color .12s ease, transform .06s ease; }
+    button:not(.nav-item):not(.monitor-tab):active { transform: translateY(1px); }
+    table thead th { color: #6b7280 !important; }
+    table tbody tr { transition: background .1s ease; }
+    table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    pre, code { font-variant-ligatures: none; }
+    /* credentials view */
+    .cred-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .cred-avatar {
+      width: 28px; height: 28px; border-radius: 8px; display: inline-flex;
+      align-items: center; justify-content: center; flex: 0 0 auto;
+      font: 600 10px "Geist Mono", ui-monospace, monospace;
+      color: hsl(var(--cred-hue) 90% 74%);
+      background: hsl(var(--cred-hue) 60% 20% / 0.35);
+      border: 1px solid hsl(var(--cred-hue) 50% 32% / 0.55);
+    }
+    .cred-title { font: 600 14px "Geist", sans-serif; color: #f4f4f5; letter-spacing: -0.01em; }
+    .cred-service { font: 10.5px "Geist Mono", ui-monospace, monospace; color: #6b7280; }
+    .cred-status {
+      font: 500 9.5px "Geist Mono", ui-monospace, monospace;
+      text-transform: uppercase; letter-spacing: .11em;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .cred-status--active { color: #34d399; background: rgba(52, 211, 153, .08); border: 1px solid rgba(52, 211, 153, .25); }
+    .cred-status--revoked { color: #ef4444; background: rgba(239, 68, 68, .08); border: 1px solid rgba(239, 68, 68, .25); }
+    .cred-updated { margin-left: auto; font: 10.5px "Geist Mono", ui-monospace, monospace; color: #4b5563; }
+    .cred-grants { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+    .grant-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 8px; border-radius: 999px;
+      border: 1px solid #2a2a31; background: #141419;
+      font: 10.5px "Geist Mono", ui-monospace, monospace; color: #9ca3af;
+    }
+    .grant-chip button { color: #6b7280; line-height: 1; }
+    .grant-chip button:hover { color: #ef4444; }
+    .cred-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+    .cred-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 8px;
+      border: 1px solid #2a2a31; background: #121216;
+      font: 500 11px "Geist", sans-serif; color: #d4d4d8;
+      transition: border-color .12s ease, background .12s ease, color .12s ease;
+    }
+    .cred-btn:hover { border-color: #3f6f4f; background: #141a16; color: #eafff2; }
+    .cred-btn--danger:hover { border-color: #7f2f2f; background: #1a1212; color: #ffecec; }
+    .cred-btn .material-symbols-outlined { font-size: 13px; }
+    .cred-form {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      margin-top: 4px;
+    }
+    @media (min-width: 768px) { .cred-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1280px) { .cred-form { grid-template-columns: 1.1fr 1fr 1.6fr 1.2fr auto; } }
+    .cred-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .cred-field > span {
+      font: 500 9.5px "Geist Mono", ui-monospace, monospace;
+      text-transform: uppercase; letter-spacing: .12em; color: #6b7280;
+    }
+    .cred-field input {
+      padding: 6px 10px; border-radius: 9px;
+      border: 1px solid #26262c; background: #0d0d11;
+      font: 12px "Geist Mono", ui-monospace, monospace; color: #e4e4e7;
+    }
+    .cred-submit {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 14px; border-radius: 9px;
+      border: 1px solid rgba(52, 211, 153, .35);
+      background: rgba(52, 211, 153, .10);
+      color: #a7f3d0; font: 600 12px "Geist", sans-serif;
+      white-space: nowrap;
+    }
+    .cred-submit:hover { background: rgba(52, 211, 153, .16); border-color: rgba(52, 211, 153, .55); }
+    .cred-select {
+      padding: 3px 26px 3px 10px; border-radius: 8px;
+      border: 1px solid #2a2a31; background: #121216;
+      color: #a1a1aa; font: 11px "Geist Mono", ui-monospace, monospace;
+    }
     /* ------------------------------------------------ Swarm Chat terminal */
     #chat-log {
       scrollbar-width: thin;
-      scrollbar-color: #303844 transparent;
+      scrollbar-color: var(--swarm-surface-high) transparent;
       font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", monospace;
-      background: #0a0d12 !important;
-      background-image: linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px) !important;
+      background: var(--swarm-bg) !important;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px) !important;
       background-size: 100% 22px !important;
-      border-color: #222833 !important;
+      border-color: var(--swarm-border) !important;
       padding: 10px 8px !important;
     }
     #chat-log::-webkit-scrollbar { width: 8px; }
-    #chat-log::-webkit-scrollbar-thumb { background: #303844; border-radius: 8px; }
+    #chat-log::-webkit-scrollbar-thumb { background: var(--swarm-surface-high); border-radius: 8px; }
     #chat-log .chat-line {
       display: block;
       padding: 2px 10px;
@@ -90,7 +218,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     #chat-log .chat-line:hover { background: rgba(255, 255, 255, 0.03); }
     #chat-log .chat-ts {
-      color: #56616f;
+      color: var(--swarm-outline);
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.02em;
       user-select: none;
@@ -101,55 +229,55 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       font-weight: 700;
       user-select: none;
     }
-    #chat-log .chat-bracket { color: #3f4956; user-select: none; }
+    #chat-log .chat-bracket { color: #3F3F46; user-select: none; }
     #chat-log .chat-nick { font-weight: 650; letter-spacing: -0.01em; }
     #chat-log .chat-model {
       display: inline-flex;
       align-items: center;
       margin-left: 7px;
       padding: 0 7px;
-      border: 1px solid #263241;
+      border: 1px solid rgba(var(--swarm-primary-rgb), 0.28);
       border-radius: 999px;
-      background: #0f151d;
-      color: #7cc4ff;
+      background: rgba(var(--swarm-primary-rgb), 0.08);
+      color: #BFDBFE;
       font-size: 11px;
       line-height: 17px;
       white-space: nowrap;
       vertical-align: 1px;
     }
-    #chat-log .chat-model-id { color: #4d6b85; margin-left: 5px; }
-    #chat-log .chat-text { color: #c9d1d9; }
-    #chat-log .chat-line--agent { border-left-color: rgba(107, 159, 255, 0.18); }
-    #chat-log .chat-line--user { border-left-color: rgba(52, 211, 153, 0.25); background: rgba(52, 211, 153, 0.025); }
-    #chat-log .chat-line--user .chat-text { color: #e6edf3; }
-    #chat-log .chat-line--error { border-left-color: #f85149; background: rgba(248, 81, 73, 0.07); }
-    #chat-log .chat-line--error .chat-text { color: #ffb3ad; }
-    #chat-log .chat-line--system { color: #8b949e; }
-    #chat-log .chat-line--system .chat-text { color: #8b949e; font-style: italic; }
-    #chat-log .chat-line--approval { border-left-color: #bc8cff; background: rgba(188, 140, 255, 0.055); }
-    #chat-log .chat-line--trace { border-left-color: #21262d; }
-    #chat-log .chat-line--trace .chat-text { color: #6e7681; }
+    #chat-log .chat-model-id { color: #7DA2C9; margin-left: 4px; }
+    #chat-log .chat-text { color: #D4D4D8; }
+    #chat-log .chat-line--agent { border-left-color: rgba(var(--swarm-primary-rgb), 0.20); }
+    #chat-log .chat-line--user { border-left-color: rgba(var(--swarm-success-rgb), 0.30); background: rgba(var(--swarm-success-rgb), 0.03); }
+    #chat-log .chat-line--user .chat-text { color: var(--swarm-text); }
+    #chat-log .chat-line--error { border-left-color: var(--swarm-error); background: rgba(var(--swarm-error-rgb), 0.07); }
+    #chat-log .chat-line--error .chat-text { color: #FCA5A5; }
+    #chat-log .chat-line--system { color: var(--swarm-muted); }
+    #chat-log .chat-line--system .chat-text { color: var(--swarm-muted); font-style: italic; }
+    #chat-log .chat-line--approval { border-left-color: var(--swarm-tertiary); background: rgba(var(--swarm-tertiary-rgb), 0.06); }
+    #chat-log .chat-line--trace { border-left-color: var(--swarm-border); }
+    #chat-log .chat-line--trace .chat-text { color: var(--swarm-outline); }
     #chat-log .chat-mention {
       padding: 0 3px;
       border-radius: 3px;
-      background: rgba(120, 160, 255, 0.14);
-      color: #a5c8ff;
+      background: rgba(var(--swarm-primary-rgb), 0.14);
+      color: #BFDBFE;
       font-weight: 600;
     }
-    #chat-log .chat-mention--me { background: rgba(255, 230, 120, 0.22); color: #ffe680; }
+    #chat-log .chat-mention--me { background: rgba(var(--swarm-warning-rgb), 0.16); color: #FDE68A; }
     #chat-log .chat-day {
       display: flex;
       align-items: center;
       gap: 10px;
       margin: 14px 8px 6px;
-      color: #4d5765;
+      color: var(--swarm-outline);
       font-size: 11px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       user-select: none;
     }
-    #chat-log .chat-day::before, #chat-log .chat-day::after { content: ""; flex: 1; height: 1px; background: #1d232c; }
-    #chat-log select:focus { outline: 1px solid #6B9FFF; outline-offset: 1px; }
+    #chat-log .chat-day::before, #chat-log .chat-day::after { content: ""; flex: 1; height: 1px; background: var(--swarm-border); }
+    #chat-log select:focus { outline: 1px solid var(--swarm-primary); outline-offset: 1px; }
     .chat-model-bar {
       margin: 2px 10px 8px 30px !important;
       padding: 0 !important;
@@ -158,7 +286,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       gap: 8px !important;
     }
     .chat-model-bar .chat-model-label {
-      color: #4d5765 !important;
+      color: var(--swarm-outline) !important;
       font-family: "Geist Mono", ui-monospace, monospace !important;
       font-size: 10px !important;
       letter-spacing: 0.14em !important;
@@ -166,15 +294,70 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
     .chat-model-bar select {
       border-radius: 999px !important;
-      border: 1px solid #263241 !important;
-      background: #0f151d !important;
-      color: #7cc4ff !important;
+      border: 1px solid rgba(var(--swarm-primary-rgb), 0.28) !important;
+      background: rgba(var(--swarm-primary-rgb), 0.08) !important;
+      color: #BFDBFE !important;
       padding: 3px 26px 3px 10px !important;
       font-family: "Geist Mono", ui-monospace, monospace !important;
       font-size: 11px !important;
       line-height: 18px !important;
     }
-    .chat-model-bar select:hover { border-color: #3b4a5e !important; background: #121a24 !important; }
+    .chat-model-bar select:hover { border-color: rgba(var(--swarm-primary-rgb), 0.5) !important; background: rgba(var(--swarm-primary-rgb), 0.13) !important; }
+    /* ------------------------------------------------ terminal chrome */
+    .term-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid #222833;
+      border-bottom: 0;
+      border-radius: 10px 10px 0 0;
+      background: linear-gradient(180deg, #12161d, #0c0f14);
+      font-family: "Geist Mono", ui-monospace, monospace;
+      font-size: 11px;
+      color: #6b7684;
+      user-select: none;
+    }
+    .term-bar .term-dots { display: inline-flex; gap: 5px; }
+    .term-bar .term-dots i { width: 9px; height: 9px; border-radius: 50%; background: #2b3441; }
+    .term-bar .term-dots i:nth-child(1) { background: #ff5f57; }
+    .term-bar .term-dots i:nth-child(2) { background: #febc2e; }
+    .term-bar .term-dots i:nth-child(3) { background: #28c840; }
+    .term-bar .term-title { color: #8b98a8; letter-spacing: 0.02em; }
+    .term-bar .term-title b { color: #c9d1d9; font-weight: 600; }
+    .term-bar .term-dim { color: #4b5563; }
+    .term-bar .term-live {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #34d399;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 10px;
+    }
+    .term-bar .term-live::before {
+      content: "";
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #34d399; box-shadow: 0 0 8px #34d399;
+      animation: termPulse 2s ease-in-out infinite;
+    }
+    @keyframes termPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    #chat-log { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+    .chat-prompt {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: #34d399; font-family: "Geist Mono", ui-monospace, monospace;
+      font-size: 14px; pointer-events: none; z-index: 1;
+    }
+    #chat-input {
+      padding-left: 30px !important;
+      background: #0c0f14 !important;
+      border-color: #222833 !important;
+      font-family: "Geist Mono", ui-monospace, monospace !important;
+      font-size: 12.5px !important;
+    }
+    #chat-input:focus { border-color: #2f5d84 !important; box-shadow: 0 0 0 3px rgba(107, 159, 255, 0.10); }
+    #chat-form > p { font-size: 10.5px !important; letter-spacing: 0.02em; }
     @media (min-width: 1024px) {
       #app-shell.chat-mode { height: 100vh; min-height: 0; overflow: hidden; }
       #app-shell.chat-mode #workspace { height: 100vh; overflow: hidden; }
@@ -455,6 +638,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click a session to read its full transcript here.</p>
           <div id="chat-node-sessions" class="flex flex-col gap-gutter-xs max-h-56 overflow-y-auto"></div>
         </div>
+        <div class="term-bar" aria-hidden="true">
+          <span class="term-dots"><i></i><i></i><i></i></span>
+          <span class="term-title">swarm@<b id="term-host">node</b>:<b>~</b> <span class="term-dim">#swarm · chat stream</span></span>
+          <span class="term-live">live</span>
+        </div>
         <div id="chat-log" role="log" aria-live="polite" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-[#0d1117] p-gutter-md"></div>
         <form id="chat-form" class="flex flex-col gap-gutter-sm shrink-0">
           <div class="flex flex-wrap items-center gap-gutter-sm">
@@ -467,7 +655,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex items-stretch gap-gutter-sm">
             <div class="relative flex-1 min-w-0">
               <div id="chat-suggest" hidden class="absolute bottom-full left-0 mb-1 w-full max-h-56 overflow-y-auto rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-lg z-20"></div>
-              <input id="chat-input" type="text" placeholder="Message #swarm as Rafy… (@rafy-a1 to wake a node)" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+              <span class="chat-prompt" aria-hidden="true">❯</span>
+              <input id="chat-input" type="text" placeholder="message #swarm as Rafy… (@rafy-a1 to wake a node)" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
             </div>
             <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high shrink-0">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
@@ -595,11 +784,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               age-encrypted secrets in the truth repo · grant them to nodes on demand
             </p>
           </div>
-          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
-            <span id="credentials-count">…</span>
-          </span>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <input id="credentials-filter" type="search" placeholder="filter credentials…" aria-label="Filter credentials" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface w-48">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+              <span id="credentials-count">…</span>
+            </span>
+          </div>
         </div>
+
+        <div id="credentials-stats" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md"></div>
 
         <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
@@ -610,14 +804,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </span>
           </div>
           <div id="swarm-credentials" class="flex flex-col gap-gutter-sm"></div>
-          <form id="swarm-secret-form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-gutter-sm items-end">
-            <input id="swarm-secret-name" required placeholder="name (e.g. huggingface)" aria-label="Secret name" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
-            <input id="swarm-secret-service" placeholder="service" aria-label="Service" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
-            <input id="swarm-secret-value" type="password" required placeholder="value (stored encrypted)" aria-label="Secret value" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
-            <input id="swarm-secret-grants" placeholder="grant to nodes (comma separated)" aria-label="Grant to nodes" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
-            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-success text-light-on-surface dark:text-dark-on-surface">
+          <form id="swarm-secret-form" class="cred-form">
+            <label class="cred-field">
+              <span>name</span>
+              <input id="swarm-secret-name" required placeholder="huggingface" aria-label="Secret name">
+            </label>
+            <label class="cred-field">
+              <span>service</span>
+              <input id="swarm-secret-service" placeholder="huggingface" aria-label="Service">
+            </label>
+            <label class="cred-field">
+              <span>value</span>
+              <input id="swarm-secret-value" type="password" required placeholder="stored age-encrypted" aria-label="Secret value">
+            </label>
+            <label class="cred-field">
+              <span>grant to</span>
+              <input id="swarm-secret-grants" placeholder="rafy-a1, rafy-a2" aria-label="Grant to nodes">
+            </label>
+            <button type="submit" class="cred-submit">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
-              <span class="font-label text-label-lg">Add / rotate</span>
+              <span>Add / rotate</span>
             </button>
           </form>
           <p id="swarm-secret-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
@@ -769,7 +975,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   if (!nodes.length) {
     container.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Swarm diagram: no nodes registered">' +
       '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>' +
-      '<text x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="middle" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="20">no nodes registered</text>' +
+      '<text x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="middle" fill="#9CA3AF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="20">no nodes registered</text>' +
       '</svg>';
     return;
   }
@@ -809,13 +1015,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   }
 
   function nodeStatusColor(node) {
-    if (node.online) return '#22C55E'; // green
-    if (node.role === 'master' || node.is_master) return '#F59E0B'; // amber
+    if (node.online) return '#34D399'; // green
+    if (node.role === 'master' || node.is_master) return '#FBBF24'; // amber
     return '#EF4444'; // red
   }
 
   function nodeStroke(node) {
-    if (node.role === 'master' || node.is_master) return '#3B82F6';
+    if (node.role === 'master' || node.is_master) return '#6B9FFF';
     return '#3F3F46';
   }
 
@@ -829,7 +1035,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   svg.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>');
 
   // Title
-  svg.push('<text x="' + cx + '" y="32" text-anchor="middle" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" letter-spacing="1">SWARM TOPOLOGY</text>');
+  svg.push('<text x="' + cx + '" y="32" text-anchor="middle" fill="#9CA3AF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" letter-spacing="1">SWARM TOPOLOGY</text>');
 
   // Edges: faint mesh edges between non-master nodes
   for (var a = 0; a < others.length; a++) {
@@ -883,14 +1089,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     if (isMaster) {
       var label = 'MASTER';
       var labelX = x + cardW - 10;
-      svg.push('<text x="' + labelX.toFixed(1) + '" y="' + (y + 22).toFixed(1) + '" text-anchor="end" fill="#60A5FA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" letter-spacing="0.5">' + label + '</text>');
+      svg.push('<text x="' + labelX.toFixed(1) + '" y="' + (y + 22).toFixed(1) + '" text-anchor="end" fill="#93C5FD" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" letter-spacing="0.5">' + label + '</text>');
     }
 
     // "you" marker
     if (isMe) {
       var youX = x + cardW - 10;
       var youY = y + cardH - 10;
-      svg.push('<text x="' + youX.toFixed(1) + '" y="' + youY.toFixed(1) + '" text-anchor="end" fill="#A78BFA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10" font-weight="600">you</text>');
+      svg.push('<text x="' + youX.toFixed(1) + '" y="' + youY.toFixed(1) + '" text-anchor="end" fill="#C4B5FD" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10" font-weight="600">you</text>');
     }
 
     // Details
@@ -899,8 +1105,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     var line2Y = y + 58;
     var line3Y = y + 74;
     svg.push('<text x="' + detailX.toFixed(1) + '" y="' + line1Y.toFixed(1) + '" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">' + wg + '</text>');
-    svg.push('<text x="' + detailX.toFixed(1) + '" y="' + line2Y.toFixed(1) + '" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">' + host + '</text>');
-    svg.push('<text x="' + detailX.toFixed(1) + '" y="' + line3Y.toFixed(1) + '" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">' + ssh + '</text>');
+    svg.push('<text x="' + detailX.toFixed(1) + '" y="' + line2Y.toFixed(1) + '" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">' + host + '</text>');
+    svg.push('<text x="' + detailX.toFixed(1) + '" y="' + line3Y.toFixed(1) + '" fill="#9CA3AF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">' + ssh + '</text>');
 
     // Version (small, bottom-left if present and not colliding with "you")
     if (version) {
@@ -916,16 +1122,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   // Legend
   var legendY = H - 18;
-  svg.push('<circle cx="30" cy="' + (legendY - 4) + '" r="4" fill="#22C55E"/>');
-  svg.push('<text x="40" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">online</text>');
+  svg.push('<circle cx="30" cy="' + (legendY - 4) + '" r="4" fill="#34D399"/>');
+  svg.push('<text x="40" y="' + legendY + '" fill="#9CA3AF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">online</text>');
   svg.push('<circle cx="95" cy="' + (legendY - 4) + '" r="4" fill="#EF4444"/>');
-  svg.push('<text x="105" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">offline</text>');
-  svg.push('<circle cx="165" cy="' + (legendY - 4) + '" r="4" fill="#F59E0B"/>');
-  svg.push('<text x="175" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">master offline</text>');
+  svg.push('<text x="105" y="' + legendY + '" fill="#9CA3AF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">offline</text>');
+  svg.push('<circle cx="165" cy="' + (legendY - 4) + '" r="4" fill="#FBBF24"/>');
+  svg.push('<text x="175" y="' + legendY + '" fill="#9CA3AF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">master offline</text>');
   svg.push('<line x1="270" y1="' + (legendY - 4) + '" x2="295" y2="' + (legendY - 4) + '" stroke="#71717A" stroke-width="1.5"/>');
-  svg.push('<text x="302" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">master link</text>');
+  svg.push('<text x="302" y="' + legendY + '" fill="#9CA3AF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">master link</text>');
   svg.push('<line x1="380" y1="' + (legendY - 4) + '" x2="405" y2="' + (legendY - 4) + '" stroke="#52525B" stroke-width="1" stroke-dasharray="4 4"/>');
-  svg.push('<text x="412" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">mesh peer link</text>');
+  svg.push('<text x="412" y="' + legendY + '" fill="#9CA3AF" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">mesh peer link</text>');
 
   svg.push('</svg>');
   container.innerHTML = svg.join('');
@@ -959,10 +1165,10 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
   var showTraces = !!opts.show_traces;
 
   var PALETTE = [
-    "#5cc8ff", "#7ee787", "#d2a8ff", "#ffa657", "#ff7b72",
-    "#79c0ff", "#a5d6ff", "#f2cc60", "#56d364", "#c297ff"
+    "#6B9FFF", "#34D399", "#A855F7", "#FBBF24", "#EF4444",
+    "#8B6DF8", "#69D6DF", "#F472B6", "#93C5FD", "#FDE68A"
   ];
-  var RAFY_COLOR = "#ff6bb5";
+  var RAFY_COLOR = "#F4F4F5";
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -995,7 +1201,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
   function formatTime(ts) {
     var d = new Date(ts);
-    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
   }
 
   function formatDay(ts) {
@@ -1052,37 +1258,15 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         parent.appendChild(span);
       } else if (m[2]) {
         parent.appendChild(makeTextNode("("));
-        var chip = document.createElement("span");
-        chip.className = "chat-model";
-        chip.textContent = m[2];
-        chip.title = m[3];
-        var idSpan = document.createElement("span");
-        idSpan.className = "chat-model-id";
-        idSpan.textContent = "· " + m[3].split("/").pop();
-        chip.appendChild(idSpan);
-        parent.appendChild(chip);
+        parent.appendChild(modelChip(m[2], "· " + m[3].split("/").pop(), m[3]));
         parent.appendChild(makeTextNode(")"));
       } else if (m[4]) {
         parent.appendChild(makeTextNode("("));
-        var pair = document.createElement("span");
-        pair.className = "chat-model";
-        pair.textContent = m[4];
-        var provSpan = document.createElement("span");
-        provSpan.className = "chat-model-id";
-        provSpan.textContent = "· " + m[5];
-        pair.appendChild(provSpan);
-        parent.appendChild(pair);
+        parent.appendChild(modelChip(m[4], "· " + m[5], m[5]));
         parent.appendChild(makeTextNode(")"));
       } else {
-        var dim = document.createElement("span");
-        dim.className = "chat-model";
         var parts = m[6].split("/");
-        dim.textContent = parts[parts.length - 1];
-        var dimProv = document.createElement("span");
-        dimProv.className = "chat-model-id";
-        dimProv.textContent = "· " + parts.slice(0, -1).join("/");
-        dim.appendChild(dimProv);
-        parent.appendChild(dim);
+        parent.appendChild(modelChip(parts[parts.length - 1], "· " + parts.slice(0, -1).join("/"), m[6]));
       }
       last = re.lastIndex;
     }
@@ -1109,10 +1293,10 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       chip.style.alignItems = "center";
       chip.style.gap = "6px";
       chip.style.padding = "1px 6px";
-      chip.style.border = "1px solid #444";
+      chip.style.border = "1px solid var(--swarm-border)";
       chip.style.borderRadius = "4px";
-      chip.style.background = "#1a1f26";
-      chip.style.color = "#c9d1d9";
+      chip.style.background = "var(--swarm-surface-low)";
+      chip.style.color = "#D4D4D8";
       chip.style.textDecoration = "none";
       chip.style.fontSize = "12px";
       chip.style.lineHeight = "1.6";
@@ -1124,7 +1308,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
       var sizeSpan = document.createElement("span");
       sizeSpan.textContent = "(" + humanSize(f.size) + ")";
-      sizeSpan.style.color = "#8b949e";
+      sizeSpan.style.color = "var(--swarm-muted)";
       sizeSpan.style.fontSize = "11px";
       chip.appendChild(sizeSpan);
 
@@ -1142,8 +1326,16 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
   function renderTimestamp(line, ts) {
     var t = document.createElement("span");
     t.className = "chat-ts";
-    t.textContent = "[" + formatTime(ts) + "] ";
+    t.title = new Date(ts).toLocaleString();
+    var b1 = document.createElement("span");
+    b1.className = "ts-bracket"; b1.textContent = "[";
+    var tm = document.createElement("span");
+    tm.className = "ts-time"; tm.textContent = formatTime(ts);
+    var b2 = document.createElement("span");
+    b2.className = "ts-bracket"; b2.textContent = "]";
+    t.appendChild(b1); t.appendChild(tm); t.appendChild(b2);
     line.appendChild(t);
+    line.appendChild(makeTextNode(" "));
   }
 
   function renderNick(line, name) {
@@ -1164,15 +1356,31 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     line.appendChild(close);
   }
 
+  function modelChip(label, detail, hueKey) {
+    var chip = document.createElement("span");
+    chip.className = "chat-model";
+    chip.style.setProperty("--model-hue", hashName(hueKey || label || "") % 360);
+    chip.title = detail ? label + " · " + detail : label;
+    var nameEl = document.createElement("span");
+    nameEl.className = "chat-model-name";
+    nameEl.textContent = label;
+    chip.appendChild(nameEl);
+    if (detail) {
+      var det = document.createElement("span");
+      det.className = "chat-model-id";
+      det.textContent = detail;
+      chip.appendChild(det);
+    }
+    return chip;
+  }
+
   function renderModelChip(line, model) {
     if (!model) return;
     var id = typeof model === "string" ? model : (model.id || model.modelID);
     if (!id) return;
-    var chip = document.createElement("span");
-    chip.className = "chat-model";
-    chip.title = typeof model === "object" && model.providerID ? model.providerID + "/" + id : id;
-    chip.textContent = id;
-    line.appendChild(chip);
+    var label = typeof model === "object" && model.name ? model.name : id;
+    var full = typeof model === "object" && model.providerID ? model.providerID + "/" + id : id;
+    line.appendChild(modelChip(label, label !== id ? id : "", id));
     line.appendChild(makeTextNode(" "));
   }
 
@@ -1202,7 +1410,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       toggle.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
       toggle.style.fontSize = "12px";
       toggle.style.padding = "2px 6px 2px 28px";
-      toggle.style.color = "#8b949e";
+      toggle.style.color = "var(--swarm-muted)";
       toggle.style.cursor = "pointer";
       toggle.style.userSelect = "none";
 
@@ -1217,7 +1425,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       var tracesBox = document.createElement("div");
       tracesBox.style.display = showTraces ? "block" : "none";
       tracesBox.style.marginLeft = "28px";
-      tracesBox.style.borderLeft = "2px solid #2d333b";
+      tracesBox.style.borderLeft = "2px solid var(--swarm-border)";
       tracesBox.style.paddingLeft = "8px";
 
       for (var i = 0; i < traceChildren.length; i++) {
@@ -1286,7 +1494,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     var nick = document.createElement("span");
     nick.className = "chat-nick";
     nick.textContent = (msg.from || "trace");
-    nick.style.color = "#8b98a5";
+    nick.style.color = "var(--swarm-muted)";
     line.appendChild(nick);
     line.appendChild(makeTextNode(" "));
     var text = document.createElement("span");
@@ -1303,7 +1511,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     var star = document.createElement("span");
     star.className = "chat-flag";
     star.textContent = "*";
-    star.style.color = "#d29922";
+    star.style.color = "var(--swarm-warning)";
     line.appendChild(star);
     var text = document.createElement("span");
     text.className = "chat-text";
@@ -1319,7 +1527,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     var warn = document.createElement("span");
     warn.className = "chat-flag";
     warn.textContent = "!";
-    warn.style.color = "#f85149";
+    warn.style.color = "var(--swarm-error)";
     line.appendChild(warn);
     renderNick(line, msg.from || "system");
     var text = document.createElement("span");
@@ -1337,7 +1545,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     var flag = document.createElement("span");
     flag.className = "chat-flag";
     flag.textContent = "?";
-    flag.style.color = "#bc8cff";
+    flag.style.color = "var(--swarm-tertiary)";
     line.appendChild(flag);
     renderNick(line, msg.from || "system");
 
@@ -1355,7 +1563,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
     if (msg.status === "decided") {
       var decided = document.createElement("span");
-      decided.style.color = "#7ee787";
+      decided.style.color = "var(--swarm-success)";
       decided.style.fontWeight = "600";
       var chosenLabel = msg.choice || "decided";
       if (msg.options && msg.options.length) {
@@ -1381,9 +1589,9 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         btn.style.fontSize = "12px";
         btn.style.padding = "2px 10px";
         btn.style.borderRadius = "999px";
-        btn.style.border = "1px solid #3b4654";
-        btn.style.background = "#141b24";
-        btn.style.color = "#c9d1d9";
+        btn.style.border = "1px solid rgba(var(--swarm-primary-rgb), 0.35)";
+        btn.style.background = "rgba(var(--swarm-primary-rgb), 0.10)";
+        btn.style.color = "#BFDBFE";
         btn.style.cursor = "pointer";
         actions.appendChild(btn);
       }
@@ -1402,8 +1610,8 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
   container.innerHTML = "";
   container.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', monospace";
-  container.style.background = "#0d1117";
-  container.style.color = "#c9d1d9";
+  container.style.background = "var(--swarm-bg)";
+  container.style.color = "#D4D4D8";
   container.style.padding = "10px 12px";
   container.style.overflowY = "auto";
   container.style.overflowX = "hidden";
@@ -1819,6 +2027,8 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       function loadChat() {
         fetch('/api/chat/messages?limit=300', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
           var log = document.getElementById('chat-log'); if (!log) return;
+          var termHost = document.getElementById('term-host');
+          if (termHost) termHost.textContent = d.me || 'node';
           renderChat(log, d.messages || [], { me: d.me || '', show_traces: document.getElementById('chat-show-traces').checked });
           renderWho(d.who || []);
           renderWaiting(d.messages || []);
@@ -2015,19 +2225,29 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
       }
 
       var lastTopology = null;
+      function hueFor(s) {
+        var h = 0; s = String(s || '');
+        for (var i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+        return Math.abs(h) % 360;
+      }
       function renderSwarm(d, topo) {
         if (topo) lastTopology = topo;
         var mcard = document.getElementById('swarm-master-card');
-        if (!d || d.available === false) {
+        if (!d || d.available === false || (!d.nodes && d.error)) {
           document.getElementById('swarm-truth').textContent = 'unavailable';
           document.getElementById('swarm-nodes-grid').innerHTML = '';
           document.getElementById('swarm-credentials').innerHTML = '';
           document.getElementById('swarm-credentials').appendChild(card('<p class="font-body text-body-md text-light-error dark:text-dark-error">' + esc((d && d.error) || 'swarm API unavailable') + '</p>'));
+          var errCount = document.getElementById('credentials-count');
+          if (errCount) errCount.textContent = 'unavailable';
           document.getElementById('swarm-tasks').innerHTML = '';
           mcard.innerHTML = '';
           mcard.appendChild(card('<p class="font-body text-body-md text-light-error dark:text-dark-error">' + esc((d && d.error) || 'swarm API unavailable') + '</p>'));
           return;
         }
+        d.nodes = d.nodes || [];
+        d.credentials = d.credentials || [];
+        d.tasks = d.tasks || [];
         document.getElementById('swarm-truth').textContent = d.truth || '…';
         var m = d.master || {};
         mcard.innerHTML = '';
@@ -2065,32 +2285,73 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
           sel.appendChild(o);
         });
 
+        var statsBox = document.getElementById('credentials-stats');
+        if (statsBox) {
+          var creds = d.credentials || [];
+          var activeCreds = creds.filter(function (c) { return c.status !== 'revoked'; }).length;
+          var grantedCreds = creds.filter(function (c) { return (c.grants || []).length > 0; }).length;
+          statsBox.innerHTML = '';
+          [
+            ['Total secrets', creds.length, 'stored in truth', 'bg-light-primary dark:bg-dark-primary'],
+            ['Active', activeCreds, 'decryptable now', 'bg-success'],
+            ['Granted', grantedCreds, 'shared with nodes', 'bg-light-secondary dark:bg-dark-secondary'],
+            ['Revoked', creds.length - activeCreds, 'awaiting cleanup', 'bg-light-error dark:bg-dark-error']
+          ].forEach(function (s) {
+            statsBox.appendChild(card(
+              '<header class="flex items-center justify-between gap-gutter-xs">' +
+                '<span class="inline-flex items-center gap-gutter-xs">' +
+                  '<span class="w-2 h-2 rounded-full ' + s[3] + '" aria-hidden="true"></span>' +
+                  '<h3 class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(s[0]) + '</h3>' +
+                '</span>' +
+                '<span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">more_horiz</span>' +
+              '</header>' +
+              '<div class="flex flex-col gap-gutter-sm mt-gutter-md">' +
+                '<p class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">' + esc(s[1]) + '</p>' +
+                '<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + esc(s[2]) + '</p>' +
+              '</div>'
+            ));
+          });
+        }
+
         var cbox = document.getElementById('swarm-credentials'); cbox.innerHTML = '';
         var credCount = document.getElementById('credentials-count');
-        if (credCount) credCount.textContent = (d.credentials || []).length + ' secrets';
-        if (!(d.credentials || []).length) cbox.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No credentials stored yet.</p>'));
-        (d.credentials || []).forEach(function (c) {
+        var creds = d.credentials || [];
+        if (credCount) credCount.textContent = creds.length + ' secrets';
+        var filterEl = document.getElementById('credentials-filter');
+        var credQuery = filterEl ? filterEl.value.trim().toLowerCase() : '';
+        var shownCreds = creds.filter(function (c) {
+          return !credQuery || ((c.name || '') + ' ' + (c.service || '') + ' ' + (c.grants || []).join(' ')).toLowerCase().indexOf(credQuery) !== -1;
+        });
+        if (!creds.length) cbox.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No credentials stored yet.</p>'));
+        else if (!shownCreds.length) cbox.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No credentials match “' + esc(credQuery) + '”.</p>'));
+        shownCreds.forEach(function (c) {
           var opts = d.nodes.map(function (n) { return '<option value="' + esc(n.name) + '">' + esc(n.name) + '</option>'; }).join('');
           var grants = (c.grants || []).map(function (g) {
-            return '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm">' + esc(g) +
-              '<button type="button" data-ungrant="' + esc(c.name) + '" data-node="' + esc(g) + '" aria-label="Ungrant ' + esc(g) + '" class="hover:text-light-error dark:hover:text-dark-error">✕</button></span>';
+            return '<span class="grant-chip">' + esc(g) +
+              '<button type="button" data-ungrant="' + esc(c.name) + '" data-node="' + esc(g) + '" aria-label="Ungrant ' + esc(g) + '">✕</button></span>';
           }).join('') || '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">master only</span>';
           var revoked = c.status === 'revoked';
+          var hue = hueFor(c.service || c.name);
+          var initials = String(c.service || c.name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
           cbox.appendChild(card(
-            '<div class="flex flex-wrap items-center gap-gutter-sm">' +
-              '<span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">' + esc(c.name) + '</span>' +
-              '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(c.service || '') + '</span>' +
-              '<span class="font-mono text-mono-sm ' + (revoked ? 'text-light-error dark:text-dark-error' : 'text-success') + '">' + esc(c.status) + '</span>' +
-              '<span class="ml-auto font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(c.updated ? new Date(c.updated * 1000).toLocaleString() : '') + '</span>' +
+            '<div class="cred-head" style="--cred-hue:' + hue + '">' +
+              '<span class="cred-avatar" aria-hidden="true">' + esc(initials) + '</span>' +
+              '<span class="cred-title">' + esc(c.name) + '</span>' +
+              '<span class="cred-service">' + esc(c.service || '') + '</span>' +
+              '<span class="cred-status ' + (revoked ? 'cred-status--revoked' : 'cred-status--active') + '">' + esc(c.status || 'active') + '</span>' +
+              '<span class="cred-updated">' + esc(c.updated ? new Date(c.updated * 1000).toLocaleString() : '') + '</span>' +
             '</div>' +
-            '<div class="flex flex-wrap items-center gap-gutter-sm mt-gutter-sm">' + grants +
+            '<div class="cred-grants">' + grants +
               (revoked ? '' :
-                '<select data-grant-select="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm">' + opts + '</select>' +
-                '<button type="button" data-grant="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm">Grant</button>' +
-                '<button type="button" data-revoke="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-error dark:hover:border-dark-error font-label text-label-sm">Revoke</button>' +
-                '<button type="button" data-reveal="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm">Reveal</button>' +
-                '<button type="button" data-copy-secret="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm">Copy</button>') +
+                '<select data-grant-select="' + esc(c.name) + '" class="cred-select" aria-label="Grant ' + esc(c.name) + ' to node">' + opts + '</select>' +
+                '<button type="button" data-grant="' + esc(c.name) + '" class="cred-btn">Grant</button>') +
             '</div>' +
+            (revoked ? '' :
+              '<div class="cred-actions">' +
+                '<button type="button" data-reveal="' + esc(c.name) + '" class="cred-btn"><span class="material-symbols-outlined" aria-hidden="true">visibility</span>Reveal</button>' +
+                '<button type="button" data-copy-secret="' + esc(c.name) + '" class="cred-btn"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copy</button>' +
+                '<button type="button" data-revoke="' + esc(c.name) + '" class="cred-btn cred-btn--danger"><span class="material-symbols-outlined" aria-hidden="true">block</span>Revoke</button>' +
+              '</div>') +
             '<code data-secret-box="' + esc(c.name) + '" class="hidden mt-gutter-sm block font-mono text-mono-sm break-all text-light-on-surface dark:text-dark-on-surface"></code>'
           ));
         });
@@ -2143,7 +2404,8 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         Promise.all([
           fetch('/api/swarm', { cache: 'no-store' }).then(function (r) { return r.json(); }),
           fetch('/api/swarm/topology', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
-        ]).then(function (res) { renderSwarm(res[0], res[1]); }).catch(function () {});
+        ]).then(function (res) { renderSwarm(res[0], res[1]); })
+          .catch(function (e) { try { console.error('loadSwarm failed', e); } catch (_) {} });
       }
 
       function swarmPost(path, body, statusEl) {
@@ -2354,6 +2616,8 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
                   document.getElementById('swarm-secret-status'))
           .then(function () { document.getElementById('swarm-secret-value').value = ''; });
       });
+      var credFilter = document.getElementById('credentials-filter');
+      if (credFilter) credFilter.addEventListener('input', function () { loadSwarm(); });
       function onSwarmKeyClick(ev) {
         var b = ev.target.closest('button'); if (!b) return;
         if (b.getAttribute('data-revoke')) {
@@ -2373,10 +2637,18 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
             if (!el) return;
             el.textContent = d.error ? ('error: ' + d.error) : d.value;
             el.classList.remove('hidden');
+            el.classList.toggle('text-light-error', !!d.error);
+            el.classList.toggle('dark:text-dark-error', !!d.error);
           });
         } else if (b.getAttribute('data-copy-secret')) {
           fetchSecret(b.getAttribute('data-copy-secret')).then(function (d) {
-            if (!d.error) copyText(d.value, b);
+            if (d.error) {
+              var old = b.textContent;
+              b.textContent = 'Denied';
+              setTimeout(function () { b.textContent = old; }, 1400);
+            } else {
+              copyText(d.value, b);
+            }
           });
         } else if (b.getAttribute('data-copy-target')) {
           var el2 = document.getElementById(b.getAttribute('data-copy-target'));
@@ -2501,15 +2773,15 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
   out.push('<marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#71717A"/></marker>');
   out.push('</defs>');
   out.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>');
-  out.push('<text x="500" y="26" text-anchor="middle" fill="#A1A1AA" font-family="' + font + '" font-size="13" letter-spacing="1.5">SWARM SYSTEM MAP · LIVE</text>');
+  out.push('<text x="500" y="26" text-anchor="middle" fill="#9CA3AF" font-family="' + font + '" font-size="13" letter-spacing="1.5">SWARM SYSTEM MAP · LIVE</text>');
 
   function box(x, y, w, h, stroke, fill) {
     out.push('<g filter="url(#sm-shadow)"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + (fill || '#1B1B1F') + '" stroke="' + (stroke || '#3F3F46') + '" stroke-width="1.5"/></g>');
   }
-  function dot(x, y, ok) { out.push('<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + (ok ? '#22C55E' : '#EF4444') + '"/>'); }
+  function dot(x, y, ok) { out.push('<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + (ok ? '#34D399' : '#EF4444') + '"/>'); }
   function text(x, y, str, opts) {
     opts = opts || {};
-    out.push('<text x="' + x + '" y="' + y + '" fill="' + (opts.fill || '#A1A1AA') + '" font-family="' + (opts.mono ? mono : font) + '" font-size="' + (opts.size || 10) + '"' +
+    out.push('<text x="' + x + '" y="' + y + '" fill="' + (opts.fill || '#9CA3AF') + '" font-family="' + (opts.mono ? mono : font) + '" font-size="' + (opts.size || 10) + '"' +
       (opts.bold ? ' font-weight="700"' : '') + (opts.anchor ? ' text-anchor="' + opts.anchor + '"' : '') + '>' + esc(str) + '</text>');
   }
   function line(x1, y1, x2, y2, color, width, dashed, arrow) {
@@ -2529,7 +2801,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
   // ---- edges
   // browser <-> master dashboard
-  line(YOU.x + YOU.w, YOU.y + 56, MA.x, MA.y + 66, '#60A5FA', 2, false, true);
+  line(YOU.x + YOU.w, YOU.y + 56, MA.x, MA.y + 66, '#93C5FD', 2, false, true);
   // browser <-> github
   line(YOU.x + 90, YOU.y, YOU.x + 120, GH.y + GH.h, '#4ADE80', 1.5, true, true);
   text(112, 204, 'clone / restore', { fill: '#4ADE80', size: 9 });
@@ -2567,7 +2839,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
   text(YOU.x + 16, YOU.y + 88, '@mentions in Swarm Chat', { mono: true, size: 9 });
 
   // ---- Master box
-  box(MA.x, MA.y, MA.w, MA.h, '#3B82F6', '#172033');
+  box(MA.x, MA.y, MA.w, MA.h, '#6B9FFF', '#172033');
   dot(MA.x + 20, MA.y + 26, master.online);
   text(MA.x + 34, MA.y + 31, master.name + ' · MASTER', { fill: '#F4F4F5', size: 14, bold: true });
   text(MA.x + 16, MA.y + 56, 'OpenCode ' + (master.online ? 'online' : 'offline') + ' · :' + (master.port || '-'), { mono: true, size: 10, fill: master.online ? '#86EFAC' : '#FCA5A5' });
@@ -2592,7 +2864,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
   workers.forEach(function (w, idx) {
     var col = idx % 2, row = Math.floor(idx / 2);
     var wx = workerX[col], wy = workerY + row * (workerH + workerGap);
-    box(wx, wy, workerW, workerH, w.is_me ? '#A78BFA' : '#3F3F46');
+    box(wx, wy, workerW, workerH, w.is_me ? '#C4B5FD' : '#3F3F46');
     dot(wx + 16, wy + 21, w.online);
     text(wx + 28, wy + 25, String(w.name).slice(0, 18), { fill: '#F4F4F5', size: 11, bold: true });
     text(wx + 12, wy + 45, 'mesh ' + (w.wg_ip || '-'), { mono: true, size: 9 });
@@ -2604,14 +2876,14 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
   // ---- Tasks / progress panel (bottom-left)
   var TX = 24, TY = 376, TW = 590, TH = 236;
   box(TX, TY, TW, TH, '#3F3F46');
-  text(TX + 16, TY + 26, 'SWARM TASKS · LIVE PROGRESS', { fill: '#A1A1AA', size: 11, bold: true, letterSpacing: '1' });
+  text(TX + 16, TY + 26, 'SWARM TASKS · LIVE PROGRESS', { fill: '#9CA3AF', size: 11, bold: true, letterSpacing: '1' });
   if (!showTasks.length) {
     text(TX + 16, TY + 58, 'No tasks yet. Give the master a goal in Swarm & Keys → Run with swarm.', { size: 11 });
   }
   showTasks.forEach(function (t, idx) {
     var y = TY + 48 + idx * 45;
     var pct = Math.max(0, Math.min(100, Number(t.progress || 0)));
-    var color = t.status === 'failed' ? '#EF4444' : (t.status === 'done' ? '#22C55E' : '#60A5FA');
+    var color = t.status === 'failed' ? '#EF4444' : (t.status === 'done' ? '#34D399' : '#93C5FD');
     text(TX + 16, y, ('[' + t.status + '] ' + (t.title || t.prompt || t.id || '')).slice(0, 72), { fill: '#E4E4E7', size: 10.5 });
     text(TX + TW - 16, y, pct + '%', { fill: color, size: 10.5, mono: true, anchor: 'end' });
     out.push('<rect x="' + (TX + 16) + '" y="' + (y + 8) + '" width="' + (TW - 32) + '" height="8" rx="4" fill="#27272A"/>');
@@ -2626,9 +2898,9 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
   // Legend bottom-right
   var LX = 640, LY = 602;
-  out.push('<circle cx="' + LX + '" cy="' + (LY - 4) + '" r="4" fill="#22C55E"/><text x="' + (LX + 10) + '" y="' + LY + '" fill="#A1A1AA" font-family="' + font + '" font-size="9">online</text>');
-  out.push('<circle cx="' + (LX + 62) + '" cy="' + (LY - 4) + '" r="4" fill="#EF4444"/><text x="' + (LX + 72) + '" y="' + LY + '" fill="#A1A1AA" font-family="' + font + '" font-size="9">offline</text>');
-  out.push('<line x1="' + (LX + 122) + '" y1="' + (LY - 4) + '" x2="' + (LX + 152) + '" y2="' + (LY - 4) + '" stroke="#C084FC" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (LX + 160) + '" y="' + LY + '" fill="#A1A1AA" font-family="' + font + '" font-size="9">chat/backup path</text>');
+  out.push('<circle cx="' + LX + '" cy="' + (LY - 4) + '" r="4" fill="#34D399"/><text x="' + (LX + 10) + '" y="' + LY + '" fill="#9CA3AF" font-family="' + font + '" font-size="9">online</text>');
+  out.push('<circle cx="' + (LX + 62) + '" cy="' + (LY - 4) + '" r="4" fill="#EF4444"/><text x="' + (LX + 72) + '" y="' + LY + '" fill="#9CA3AF" font-family="' + font + '" font-size="9">offline</text>');
+  out.push('<line x1="' + (LX + 122) + '" y1="' + (LY - 4) + '" x2="' + (LX + 152) + '" y2="' + (LY - 4) + '" stroke="#C084FC" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (LX + 160) + '" y="' + LY + '" fill="#9CA3AF" font-family="' + font + '" font-size="9">chat/backup path</text>');
   out.push('</svg>');
   container.innerHTML = out.join('');
 }
