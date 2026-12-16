@@ -97,7 +97,7 @@ identity, bootstrap command, OpenCode UI pairing); local requests work without
 the cookie. Keep UFW on port 8787 restricted to your browser IP and the mesh.
 
 Views:
-- **Swarm Chat** — `#swarm`, mention routing (`@node`, `@all`, `@master`), files, approvals, traces. Backed by Redis.
+- **Swarm Chat** — `#swarm`, mention routing (`@node`, `@all`, `@master`), model control (`@node-showmodel` + dropdown, `@node-modelswitch-<model-id>`), files, approvals, traces. Backed by Redis; each reply runs in a fresh short-lived OpenCode session seeded only with recent Redis chat so stale hidden memory cannot leak in.
 - **Swarm & Keys** — master lease, node cards (OpenCode UI fresh pairing links, sessions transcript viewer), **“Give the master a goal — the swarm plans and runs it”** form with live per-task progress bars and per-step chips, single-node dispatch, credentials (age-encrypted metadata; secret values only via local/reveal controls), bootstrap panel.
 - **Monitor → Topology** — live system map: browser, master dashboard/OpenCode, workers, GitHub truth repo, Redis chat + session backups, health and backup freshness, task progress; plus node registry table.
 - **Agent Runs**, **Approvals**, **Traces**, **Errors**, **Evaluations**, **Cost**, **Files**.

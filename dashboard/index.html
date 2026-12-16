@@ -43,11 +43,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     [hidden] { display: none !important; }
     .nav-active { background: #222227 !important; color: #F4F4F5 !important; }
     .monitor-active { background: #222227 !important; color: #F4F4F5 !important; border-color: #34D399 !important; }
+    /* Swarm Chat layout */
+    #chat-log {
+      scrollbar-width: thin;
+      scrollbar-color: #3f4650 transparent;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", monospace;
+    }
+    #chat-log .chat-line { transition: background-color 80ms ease; }
+    #chat-log .chat-line:hover { background: rgba(255, 255, 255, 0.035); }
+    #chat-log select:focus { outline: 1px solid #6B9FFF; outline-offset: 1px; }
+    @media (min-width: 1024px) {
+      #app-shell.chat-mode { height: 100vh; min-height: 0; overflow: hidden; }
+      #app-shell.chat-mode #workspace { height: 100vh; overflow: hidden; }
+      #app-shell.chat-mode main { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+      #app-shell.chat-mode #view-chat { flex: 1 1 auto; min-height: 0; }
+      #app-shell.chat-mode #chat-log { flex: 1 1 auto; min-height: 160px; height: auto; }
+      #app-shell.chat-mode #chat-form { flex: 0 0 auto; }
+    }
+    @media (max-width: 1023px) {
+      #app-shell.chat-mode { height: 100dvh; min-height: 0; overflow: hidden; }
+      #app-shell.chat-mode #workspace { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+      #app-shell.chat-mode header { padding-top: 10px; padding-bottom: 8px; }
+      #app-shell.chat-mode header p { display: none; }
+      #app-shell.chat-mode main { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-bottom: 10px; gap: 8px; }
+      #app-shell.chat-mode #view-chat { flex: 1 1 auto; min-height: 0; gap: 8px; }
+      #app-shell.chat-mode #chat-log { flex: 1 1 auto !important; height: auto !important; min-height: 120px; }
+      #app-shell.chat-mode #chat-form { flex: 0 0 auto; }
+      #app-shell.chat-mode aside { flex: 0 0 auto; }
+      #app-shell.chat-mode aside > div:first-child { display: none; }
+      #app-shell.chat-mode #side-nav { flex-direction: row; overflow-x: auto; padding: 6px 8px; gap: 4px; }
+      #app-shell.chat-mode #side-nav button { white-space: nowrap; padding: 6px 8px; flex: 0 0 auto; }
+      #app-shell.chat-mode #side-nav button span:first-child { display: none; }
+    }
   </style>
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
 
-  <div class="min-h-[1024px] flex flex-col lg:flex-row">
+  <div id="app-shell" class="min-h-[1024px] flex flex-col lg:flex-row">
     <!-- Left Sidebar -->
     <aside class="w-full lg:w-56 shrink-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col">
       <div class="p-gutter-lg flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
@@ -86,7 +118,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </aside>
 
     <!-- Main Workspace -->
-    <div class="flex-1 flex flex-col min-w-0">
+    <div id="workspace" class="flex-1 flex flex-col min-w-0">
       <header class="px-page-margin pt-gutter-xl pb-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
         <div class="flex flex-col gap-gutter-xs">
           <h1 id="page-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Agent Runs</h1>
@@ -113,7 +145,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </header>
 
-      <main class="px-page-margin pb-page-margin flex flex-col gap-gutter-xl">
+      <main id="main" class="px-page-margin pb-page-margin flex flex-col gap-gutter-xl min-w-0">
       <div id="view-runs" class="flex flex-col gap-gutter-xl">
         <!-- Top Bento: 2x2 KPI Cards (Left 5 cols) + Total LLMs Cost Chart (Right 7 cols) -->
         <section aria-label="Agent metrics and LLM cost" class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
@@ -269,34 +301,35 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Swarm Chat: IRC-style stream -- messages, approvals, traces, errors, files -->
-      <section id="view-chat" class="flex flex-col gap-gutter-md" hidden>
-        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-          <div>
-            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Swarm Chat</h2>
-            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">#swarm · everyone sees everything; a node only acts when it is mentioned with @name.</p>
-          </div>
+      <section id="view-chat" class="flex flex-col gap-gutter-md min-h-0" hidden>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div id="chat-node-tabs" class="flex flex-wrap items-center gap-gutter-xs" aria-label="Nodes"></div>
           <div class="flex flex-wrap items-center gap-gutter-sm">
-            <span id="chat-who" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+            <span id="chat-who" class="hidden lg:inline-flex flex-wrap items-center gap-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
             <span id="approval-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-mono text-mono-sm" hidden>0</span>
             <label class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
               <input id="chat-show-traces" type="checkbox"> traces
             </label>
           </div>
         </div>
-        <div id="chat-node-tabs" class="flex flex-wrap items-center gap-gutter-xs" aria-label="Nodes"></div>
+        <p class="hidden lg:block font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant -mt-gutter-sm">
+          #swarm · everyone sees; a node only acts when mentioned with @name.
+          Change a node's model with <code class="font-mono text-mono-sm">@node-showmodel</code> or the dropdown it returns.
+        </p>
         <div id="chat-node-panel" class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm" hidden>
           <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
             <h3 id="chat-node-title" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"></h3>
             <div class="flex flex-wrap items-center gap-gutter-sm">
-              <a id="chat-node-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Open OpenCode UI</a>
+              <a id="chat-node-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">OpenCode UI</a>
+              <button id="chat-node-model" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Show model</button>
               <button id="chat-node-mention" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Mention</button>
             </div>
           </div>
           <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click a session to read its full transcript here.</p>
           <div id="chat-node-sessions" class="flex flex-col gap-gutter-xs max-h-56 overflow-y-auto"></div>
         </div>
-        <div id="chat-log" role="log" aria-live="polite" class="h-[58vh] overflow-y-auto rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-gutter-md"></div>
-        <form id="chat-form" class="flex flex-col gap-gutter-sm">
+        <div id="chat-log" role="log" aria-live="polite" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-[#0d1117] p-gutter-md"></div>
+        <form id="chat-form" class="flex flex-col gap-gutter-sm shrink-0">
           <div class="flex flex-wrap items-center gap-gutter-sm">
             <input id="chat-file" type="file" multiple hidden>
             <button type="button" id="chat-attach" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:border-success">
@@ -304,18 +337,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </button>
             <span id="chat-files-label" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
           </div>
-          <div class="flex items-center gap-gutter-sm">
-            <div class="relative flex-1">
+          <div class="flex items-stretch gap-gutter-sm">
+            <div class="relative flex-1 min-w-0">
               <div id="chat-suggest" hidden class="absolute bottom-full left-0 mb-1 w-full max-h-56 overflow-y-auto rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-lg z-20"></div>
               <input id="chat-input" type="text" placeholder="Message #swarm as Rafy… (@rafy-a1 to wake a node)" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
             </div>
-            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high shrink-0">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
               <span class="font-label text-label-lg">Send</span>
             </button>
           </div>
           <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            @node · @all · @everyone · @master · /help
+            @node · @all · @everyone · @master · @node-showmodel · /help
             <span id="chat-waiting" class="ml-gutter-sm text-warning"></span>
           </p>
         </form>
@@ -928,12 +961,15 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
   function makeLineBase() {
     var line = document.createElement("div");
-    line.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
+    line.className = "chat-line";
+    line.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', monospace";
     line.style.fontSize = "13px";
-    line.style.lineHeight = "1.6";
-    line.style.padding = "2px 6px";
+    line.style.lineHeight = "1.65";
+    line.style.padding = "4px 8px";
+    line.style.borderRadius = "4px";
     line.style.whiteSpace = "pre-wrap";
     line.style.wordBreak = "break-word";
+    line.style.overflowWrap = "anywhere";
     return line;
   }
 
@@ -976,6 +1012,8 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
     var frag = document.createDocumentFragment();
     frag.appendChild(line);
+    var modelBar = renderModelBar(msg);
+    if (modelBar) frag.appendChild(modelBar);
 
     if (traceChildren && traceChildren.length > 0) {
       var toggle = document.createElement("div");
@@ -1015,6 +1053,47 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     }
 
     return frag;
+  }
+
+  function renderModelBar(msg) {
+    var mi = msg.extra && msg.extra.model_info;
+    if (!mi || !mi.models || !mi.models.length) return null;
+    var bar = document.createElement("div");
+    bar.className = "chat-model-bar";
+    bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 6px 8px 28px;padding:8px 10px;border:1px solid #30363d;border-radius:6px;background:#161b22;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;font-size:12px;color:#c9d1d9;";
+    var label = document.createElement("span");
+    label.textContent = "Model for " + (mi.node || "node") + ":";
+    label.style.color = "#8b949e";
+    bar.appendChild(label);
+    var sel = document.createElement("select");
+    sel.setAttribute("data-model-switch", mi.node || "");
+    sel.title = "Pick a model for this node's swarm-chat replies";
+    sel.style.cssText = "font:inherit;font-size:12px;padding:4px 8px;border-radius:4px;border:1px solid #444;background:#0d1117;color:#e6edf3;min-width:220px;max-width:100%;";
+    var cur = mi.current || {};
+    var found = false;
+    (mi.models || []).forEach(function (m) {
+      var opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name + " — " + m.id + (m.status && m.status !== "active" ? " (" + m.status + ")" : "");
+      if (cur.id === m.id && (!cur.providerID || cur.providerID === (m.providerID || "opencode"))) {
+        opt.selected = true;
+        found = true;
+      }
+      sel.appendChild(opt);
+    });
+    if (!found && cur.id) {
+      var currentOpt = document.createElement("option");
+      currentOpt.value = cur.id;
+      currentOpt.textContent = (cur.name || cur.id) + " — " + cur.id + " (current)";
+      currentOpt.selected = true;
+      sel.appendChild(currentOpt);
+    }
+    bar.appendChild(sel);
+    var hint = document.createElement("span");
+    hint.textContent = "pick to switch";
+    hint.style.color = "#7d8590";
+    bar.appendChild(hint);
+    return bar;
   }
 
   function renderTraceLine(msg) {
@@ -1139,11 +1218,12 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
   }
 
   container.innerHTML = "";
-  container.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
+  container.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', monospace";
   container.style.background = "#0d1117";
   container.style.color = "#c9d1d9";
-  container.style.padding = "8px 0";
+  container.style.padding = "10px 12px";
   container.style.overflowY = "auto";
+  container.style.overflowX = "hidden";
 
   // Index trace messages by trace_of
   var tracesByParent = {};
@@ -1544,6 +1624,10 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         input.value = (input.value + ' @' + activeNode + ' ').replace(/\s+/g, ' ');
         input.focus();
       });
+      document.getElementById('chat-node-model').addEventListener('click', function () {
+        if (!activeNode) return;
+        sendChat('@' + activeNode + '-showmodel', []);
+      });
       function renderWaiting(msgs) {
         var el = document.getElementById('chat-waiting'); if (!el) return;
         el.textContent = '';
@@ -1662,7 +1746,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         var cmd = m[1].toLowerCase(), rest = m[2];
         if (cmd === 'me' && rest) { sendChat('* Rafy ' + rest, []); }
         else if (cmd === 'who') { chatSystem(chatNodes.map(function (n) { return '@' + n.name + (n.is_master ? ' (master)' : '') + (n.online ? '' : ' (offline)'); }).join(' · ')); }
-        else if (cmd === 'help') { chatSystem('commands: /me <text> · /who · /help · /clear — mentions: @node · @all · @everyone · @master'); }
+        else if (cmd === 'help') { chatSystem('commands: /me <text> · /who · /help · /clear — mentions: @node · @all · @everyone · @master — model: @node-showmodel · @node-modelswitch-<model-id>'); }
         else if (cmd === 'clear') { document.getElementById('chat-log').innerHTML = ''; }
         else { chatSystem('unknown command /' + cmd + ' — try /help'); }
         return true;
@@ -1683,6 +1767,13 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         var b = ev.target.closest('button[data-approval]'); if (!b) return;
         fetch('/api/approvals/' + b.getAttribute('data-approval') + '/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choice: b.getAttribute('data-choice') }) })
           .then(function () { loadChat(); loadChatApprovals(); }).catch(function () {});
+      });
+      document.getElementById('chat-log').addEventListener('change', function (ev) {
+        var sel = ev.target.closest('select[data-model-switch]'); if (!sel) return;
+        var node = sel.getAttribute('data-model-switch');
+        if (!node || !sel.value) return;
+        sel.disabled = true;
+        sendChat('@' + node + '-modelswitch-' + sel.value, []);
       });
 
       function fmtBytes(n) { if (n < 1024) return n + ' B'; if (n < 1048576) return (n/1024).toFixed(1) + ' KB'; return (n/1048576).toFixed(1) + ' MB'; }
@@ -2149,6 +2240,8 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
           var el = document.getElementById(VIEW_IDS[k]);
           if (k === v) { el.hidden = false; } else { el.hidden = true; }
         });
+        var appShell = document.getElementById('app-shell');
+        if (appShell) appShell.classList.toggle('chat-mode', v === 'chat');
         if (v === 'chat') loadChat();
         if (v === 'monitor') showMonitor(monitorCurrent);
         if (v === 'swarm') { loadSwarm(); loadBootstrap(); }

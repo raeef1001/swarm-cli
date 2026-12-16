@@ -10,6 +10,7 @@ try:
     from swarmlib import secrets as swarm_secrets
     from swarmlib import dispatch as swarm_dispatch
     from swarmlib import chat as swarm_chat
+    from swarmlib.chat_mentions import parse_model_commands
     from swarmlib import orchestrator as swarm_orchestrator
     from swarmlib import redis_chat as swarm_redis_chat
     from swarmlib import session_backup as swarm_session_backup
@@ -381,6 +382,157 @@ def chat_session_id():
 def set_chat_session_id(sid):
     json.dump({"session_id": sid}, open(os.path.join(chat_runtime_dir(), "chat-session.json"), "w"))
 
+
+# --------------------------------------------------- chat model selection
+CHAT_MODEL_FILE = "chat-model.json"
+
+def chat_model_state():
+    """Model explicitly chosen for this node's swarm-chat replies (or None)."""
+    try:
+        d = json.load(open(os.path.join(chat_runtime_dir(), CHAT_MODEL_FILE)))
+        if isinstance(d, dict) and d.get("id"):
+            return {"id": str(d.get("id")), "providerID": str(d.get("providerID") or "opencode"),
+                    **({"variant": d["variant"]} if d.get("variant") else {})}
+    except Exception:
+        pass
+    return None
+
+def save_chat_model_state(model):
+    path = os.path.join(chat_runtime_dir(), CHAT_MODEL_FILE)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(model, f)
+    os.replace(tmp, path)
+
+def _chat_models(oc):
+    """All enabled chat models plus the current/default model for this node."""
+    raw = oc._req("GET", "/api/model").get("data") or []
+    models = []
+    for m in raw:
+        if not isinstance(m, dict) or not m.get("id"):
+            continue
+        if m.get("type") and m.get("type") != "chat":
+            continue
+        if m.get("enabled") is False:
+            continue
+        models.append({"id": str(m.get("id")), "providerID": str(m.get("providerID") or "opencode"),
+                       "name": str(m.get("name") or m.get("id")), "status": str(m.get("status") or ""),
+                       "providerName": str(m.get("providerID") or "opencode")})
+    default = None
+    try:
+        default = oc._req("GET", "/api/model/default").get("data") or None
+    except Exception:
+        pass
+    current = chat_model_state()
+    if not current:
+        # If an old persistent chat session exists, read its model/transcript.
+        sid = chat_session_id()
+        if sid:
+            try:
+                sess = oc._req("GET", f"/api/session/{urllib.parse.quote(sid, safe='')}")
+                sess = sess.get("data", sess) if isinstance(sess, dict) else {}
+                cm = sess.get("model") if isinstance(sess, dict) else None
+                if isinstance(cm, dict) and cm.get("id"):
+                    current = {"id": cm["id"], "providerID": cm.get("providerID") or "opencode"}
+            except Exception:
+                pass
+    if not current and isinstance(default, dict) and default.get("id"):
+        current = {"id": str(default.get("id")), "providerID": str(default.get("providerID") or "opencode")}
+    if not current and models:
+        current = {"id": models[0]["id"], "providerID": models[0]["providerID"]}
+    return models, current
+
+def _model_display(models, ref):
+    if not ref:
+        return "unknown", "?"
+    for m in models:
+        if m["id"] == ref.get("id") and (not ref.get("providerID") or m["providerID"] == ref.get("providerID")):
+            return m["name"], m["providerID"]
+    return str(ref.get("id") or "unknown"), str(ref.get("providerID") or "opencode")
+
+def _model_info(models, current, me):
+    return {"node": me,
+            "current": {"id": (current or {}).get("id"),
+                        "providerID": (current or {}).get("providerID"),
+                        "name": _model_display(models, current)[0]},
+            "models": [{"id": m["id"], "providerID": m["providerID"], "name": m["name"],
+                        "status": m.get("status") or ""} for m in models]}
+
+def _find_model(models, query):
+    q = (query or "").strip().lower()
+    if not q:
+        return None
+    for m in models:
+        mid = m["id"].lower()
+        prov = m["providerID"].lower()
+        if q in (mid, prov + "/" + mid, prov + ":" + mid, m["name"].lower()):
+            return m
+    # tolerate "modelname" without provider or minor punctuation
+    compact = re.sub(r"[\s._-]+", "", q)
+    for m in models:
+        if compact in (re.sub(r"[\s._-]+", "", m["id"].lower()),
+                       re.sub(r"[\s._-]+", "", m["name"].lower())):
+            return m
+    return None
+
+def handle_model_command(oc, msg, cmd, me):
+    """Answer @node-showmodel / @node-modelswitch-<model> without calling an LLM."""
+    models, current = _chat_models(oc)
+    action = cmd.get("action")
+    query = cmd.get("model")
+    if action == "modelswitch" and query:
+        match = _find_model(models, query)
+        if match:
+            current = {"id": match["id"], "providerID": match["providerID"]}
+            save_chat_model_state(current)
+            # Keep an existing persistent chat session in sync if it is still around.
+            sid = chat_session_id()
+            if sid:
+                try:
+                    oc._req("POST", f"/api/session/{urllib.parse.quote(sid, safe='')}/model",
+                            {"model": {"id": match["id"], "providerID": match["providerID"]}})
+                except Exception:
+                    pass
+            cur_name, cur_prov = _model_display(models, current)
+            text = (f"Model for {me} switched to {cur_name} ({current['id']} · {cur_prov}). "
+                    f"Future swarm-chat replies from {me} will use it.")
+        else:
+            cur_name, cur_prov = _model_display(models, current)
+            text = (f"Unknown model '{query}' for {me}. Current model is {cur_name} "
+                    f"({current.get('id') if current else '?'} · {cur_prov}). "
+                    f"Pick one from the dropdown or send @{me}-modelswitch-<model-id>.")
+        chat_report(msg, "agent", text, extra={"model_info": _model_info(models, current, me)})
+        return True
+    # showmodel (or modelswitch with no model argument)
+    cur_name, cur_prov = _model_display(models, current)
+    text = (f"Current model for {me}: {cur_name} ({current.get('id') if current else '?'} · {cur_prov}). "
+            f"Choose another from the dropdown or send @{me}-modelswitch-<model-id>. "
+            f"{len(models)} chat models available.")
+    chat_report(msg, "agent", text, extra={"model_info": _model_info(models, current, me)})
+    return True
+
+def chat_recent_context(t, msg, limit=8):
+    """Compact transcript from Redis so a fresh node session has clean memory."""
+    lines = []
+    try:
+        hist = swarm_chat.messages(t, None, 80)
+    except Exception:
+        hist = []
+    for m in hist:
+        if not isinstance(m, dict) or m.get("id") == msg.get("id"):
+            continue
+        if m.get("kind") not in ("user", "agent", "error"):
+            continue
+        ex = m.get("extra") or {}
+        if ex.get("model_commands") or ex.get("model_info"):
+            continue
+        txt = " ".join((m.get("text") or "").split())
+        if not txt:
+            continue
+        txt = txt[:400] + ("…" if len(txt) > 400 else "")
+        lines.append(f"[{m.get('from') or '?'}] {txt}")
+    return "\n".join(lines[-limit:])
+
 def approval_messages():
     out = []
     for it in read_appr():
@@ -423,19 +575,23 @@ def chat_deliver(t, msg):
             try: swarm_chat.post_json(url + "/api/chat/inbox", {"message": msg}, timeout=3)
             except Exception: pass  # node catches up from the truth store
 
-def chat_report(orig, kind, text, trace_of=None):
+def chat_report(orig, kind, text, trace_of=None, extra=None):
     t = swarm_truth()
     me = swarm_registry.node_name()
     depth = int((orig.get("extra") or {}).get("depth") or 0) + 1
+    merged = {"depth": depth}
+    if isinstance(extra, dict):
+        merged.update(extra)
     if swarm_registry.master_info(t).get("master") == me:
         msg = swarm_chat.post(t, me, text, kind=kind, reply_to=orig.get("id"),
-                              trace_of=trace_of, extra={"depth": depth})
+                              trace_of=trace_of, extra=merged)
         chat_deliver(t, msg)
         return msg
     try:
         return swarm_chat.post_json(swarm_chat.master_url(t) + "/api/chat/ingest",
             {"from_node": me, "text": text, "kind": kind, "reply_to": orig.get("id"),
-             "trace_of": trace_of, "depth": depth})
+             "trace_of": trace_of, "depth": depth,
+             "extra": extra if isinstance(extra, dict) else {}})
     except Exception:
         return {}
 
@@ -464,24 +620,45 @@ def handle_chat(msg):
     with CHAT_SEEN_LOCK:
         if msg.get("id") in CHAT_SEEN: return
         CHAT_SEEN.add(msg.get("id"))
-    files = chat_fetch_files(msg)
+    t = swarm_truth()
     oc = swarm_dispatch.OC("127.0.0.1", swarm_dispatch.local_port(), timeout=120)
-    sid = chat_session_id()
+    # Model control commands answer locally with no LLM call.
+    cmds = [c for c in parse_model_commands(msg.get("text") or "", [me]) if c.get("node") == me]
+    if cmds:
+        try:
+            handle_model_command(oc, msg, cmds[0], me)
+        except Exception as e:
+            chat_report(msg, "error", f"model command failed: {e}")
+        return
+    files = chat_fetch_files(msg)
+    # Fresh short-lived OpenCode session per reply, with clean context rebuilt
+    # from Redis chat. This prevents stale hidden session memory from bleeding
+    # old test markers or duplicate replies into new answers.
+    sid = None
     try:
-        if not sid:
-            raise RuntimeError("no session")
-        oc.info()
-    except Exception:
-        s = oc.create_session(title=f"swarm chat ({me})")
-        sid = s["id"]; set_chat_session_id(sid)
-    prompt = (f"[swarm chat] message from {msg.get('from')}:\n{msg.get('text') or ''}\n\n"
-              f"You are {me}. Reply briefly. If another node should act, mention it as @name "
-              f"(only when you really need it - do not mention @master just to answer)."
-              + (f"\nFiles sent with this message are at: {', '.join(files)}" if files else ""))
-    oc.prompt(sid, prompt)
-    oc.wait(sid, timeout=900)
-    msgs = oc.messages(sid)
-    outcome, error = idle_outcome(msgs)
+        chosen = chat_model_state()
+        title = f"swarm chat ({me})"
+        s = oc.create_session(title=title, model=chosen) if chosen else oc.create_session(title=title)
+        sid = s["id"]
+        recent = chat_recent_context(t, msg)
+        prompt = (f"[swarm chat] message from {msg.get('from')}:\n{msg.get('text') or ''}\n\n"
+                  + (f"Recent #swarm messages (oldest to newest; context only — do not repeat old lines):\n{recent}\n\n" if recent else "")
+                  + f"You are {me}. Reply briefly to the latest message only. "
+                    f"If another node should act, mention it as @name "
+                    f"(only when you really need it - do not mention @master just to answer)."
+                  + (f"\nFiles sent with this message are at: {', '.join(files)}" if files else ""))
+        oc.prompt(sid, prompt)
+        oc.wait(sid, timeout=900)
+        msgs = oc.messages(sid)
+        outcome, error = idle_outcome(msgs)
+        traces = swarm_chat.extract_traces(msgs)
+        text = assistant_text(msgs) or error or "(no reply)"
+    finally:
+        if sid:
+            try:
+                oc._req("DELETE", f"/api/session/{urllib.parse.quote(sid, safe='')}")
+            except Exception:
+                pass
     if outcome == "failed" and error and ("limit" in error.lower() or "429" in error):
         n = CHAT_RETRIES.get(msg.get("id"), 0)
         if n < 3:  # quota usually resets within the hour: retry with backoff
@@ -489,9 +666,8 @@ def handle_chat(msg):
             with CHAT_SEEN_LOCK:
                 CHAT_SEEN.discard(msg.get("id"))
             threading.Timer(300 * (n + 1), CHAT_QUEUE.put, args=(msg,)).start()
-    text = assistant_text(msgs) or error or "(no reply)"
     reply = chat_report(msg, "error" if outcome == "failed" else "agent", text)
-    for tr in swarm_chat.extract_traces(msgs):
+    for tr in traces:
         chat_report(msg, "trace", f"{tr['tool']} {tr['detail']}".strip(), trace_of=reply.get("id"))
 
 def chat_agent_loop():
@@ -879,10 +1055,13 @@ class H(BaseHTTPRequestHandler):
                 self._send(403, json.dumps({"error": "forbidden"})); return
             try:
                 t = swarm_truth()
+                extra_in = body.get("extra") if isinstance(body.get("extra"), dict) else {}
+                extra = dict(extra_in)
+                extra["depth"] = int(body.get("depth") or 0)
                 msg = swarm_chat.post(t, str(body.get("from_node") or "agent"), str(body.get("text") or ""),
                                       kind=str(body.get("kind") or "agent"), reply_to=body.get("reply_to"),
                                       trace_of=body.get("trace_of"),
-                                      extra={"depth": int(body.get("depth") or 0)})
+                                      extra=extra)
                 chat_deliver(t, msg)
                 self._send(200, json.dumps(msg))
             except Exception as e:

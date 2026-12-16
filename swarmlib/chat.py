@@ -12,7 +12,7 @@ import urllib.request
 from . import registry
 from . import chat_store as store
 from . import redis_chat
-from .chat_mentions import resolve_mentions
+from .chat_mentions import parse_model_commands, resolve_mentions
 
 DASHBOARD_PORT = int(os.environ.get("SWARM_DASHBOARD_PORT", "8787"))
 
@@ -51,10 +51,17 @@ def post(t, from_node, text, kind="user", files=None, reply_to=None,
          approval_id=None, trace_of=None, extra=None, commit=True):
     """Write a chat message (Redis fast path, file fallback), resolving mentions."""
     r = resolve(t, text)
+    model_commands = parse_model_commands(text or "", node_names(t))
+    extra = {**(extra or {}), "unknown_mentions": r["unknown"], "all": r["all"]}
+    if model_commands:
+        extra["model_commands"] = [
+            {"node": c["node"], "action": c["action"], "model": c["model"]}
+            for c in model_commands
+        ]
     msg = store.new_message(
         from_node, text or "", kind=kind, mentions=r["mentions"], files=files,
         reply_to=reply_to, approval_id=approval_id, trace_of=trace_of,
-        extra={**(extra or {}), "unknown_mentions": r["unknown"], "all": r["all"]})
+        extra=extra)
     _write_message(t, msg, commit=commit)
     if r["unknown"]:
         note = store.new_message(

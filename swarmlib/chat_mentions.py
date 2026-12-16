@@ -1,6 +1,60 @@
 import re
 
 
+def _strip_code(text):
+    """Blank out fenced and inline code while keeping string offsets stable."""
+    def blank(m):
+        return " " * len(m.group(0))
+    cleaned = re.sub(r"```.*?```", blank, text or "", flags=re.DOTALL)
+    cleaned = re.sub(r"`[^`]*`", blank, cleaned)
+    return cleaned
+
+
+def parse_model_commands(text, node_names):
+    """Find chat model commands for known nodes.
+
+    Supported forms:
+      @node-showmodel
+      @node-modelswitch-<model-id>
+      @node showmodel
+      @node modelswitch <model-id>
+
+    Returns a list of {node, action, model, start, end} ordered by position.
+    """
+    cleaned = _strip_code(text)
+    names = sorted({n for n in (node_names or []) if n}, key=len, reverse=True)
+    found = []
+    for name in names:
+        esc = re.escape(name)
+        # @node-showmodel  (also @node showmodel)
+        pat_show = re.compile(
+            r"(?<![A-Za-z0-9_@])@" + esc + r"(?:-showmodel(?![A-Za-z0-9_-])|\s+showmodel\b)",
+            re.IGNORECASE,
+        )
+        for m in pat_show.finditer(cleaned):
+            found.append({"node": name, "action": "showmodel", "model": None,
+                          "start": m.start(), "end": m.end()})
+        # @node-modelswitch-<model>  (also @node modelswitch <model>)
+        pat_sw = re.compile(
+            r"(?<![A-Za-z0-9_@])@" + esc + r"(?:-modelswitch(?:-([A-Za-z0-9._:/@+~-]+))?|\s+modelswitch(?:\s+([A-Za-z0-9._:/@+~-]+))?)",
+            re.IGNORECASE,
+        )
+        for m in pat_sw.finditer(cleaned):
+            model = (m.group(1) or m.group(2) or "").strip().strip(".,;:!?")
+            found.append({"node": name, "action": "modelswitch", "model": model or None,
+                          "start": m.start(), "end": m.end()})
+    # Drop overlapping matches (longer node names win because we sort by name length,
+    # but keep a stable position-sorted result and avoid duplicate spans).
+    found.sort(key=lambda c: (c["start"], -(c["end"] - c["start"])))
+    out, last_end = [], -1
+    for c in found:
+        if c["start"] < last_end:
+            continue
+        out.append(c)
+        last_end = c["end"]
+    return out
+
+
 def resolve_mentions(text, node_names, master=None):
     """
     Resolve @mentions in text.
@@ -8,8 +62,8 @@ def resolve_mentions(text, node_names, master=None):
     Returns {"mentions": [...], "unknown": [...], "all": bool}
     """
     # Remove fenced code blocks and inline code before scanning.
-    cleaned = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
-    cleaned = re.sub(r"`[^`]*`", "", cleaned)
+    cleaned = _strip_code(text or "")
+    commands = parse_model_commands(cleaned, node_names or [])
 
     node_map = {name.lower(): name for name in node_names}
 
@@ -23,6 +77,15 @@ def resolve_mentions(text, node_names, master=None):
         if name not in mention_seen:
             mention_seen.add(name)
             ordered_mentions.append(name)
+
+    # Model commands implicitly mention their target node and must not be
+    # reported as unknown mentions themselves.
+    masked_chars = list(cleaned)
+    for c in commands:
+        add_mention(c["node"])
+        for i in range(c["start"], c["end"]):
+            masked_chars[i] = " "
+    cleaned = "".join(masked_chars)
 
     # Find @tokens not preceded by a word character (avoids emails like user@example.com).
     # Token: starts with alnum/underscore, may contain alnum/underscore/hyphen.

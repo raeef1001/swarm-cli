@@ -43,6 +43,10 @@ def render(t):
         "across the swarm with progress), `swarm tasks --watch`, `swarm task \"...\" --node <node>`, "
         "`swarm mesh status`, `swarm session list`, `swarm secret list`.",
         "Swarm chat and session backups are Redis-backed on rafy-a3 (10.77.0.4:6379).",
+        "Chat model control: `@node-showmodel` shows a node's model with a picker; "
+        "`@node-modelswitch-<model-id>` switches it.",
+        "Task routing: any task the owner gives the master from OpenCode, chat or the dashboard "
+        "must be executed through the swarm (orchestrator / `swarm run` / `swarm task`), not only locally.",
         "",
         "Rules: never print secret values; a node only acts on a chat message that mentions it "
         "(`@name`); the master is a lease, not a fixed machine.",
