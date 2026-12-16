@@ -19,7 +19,7 @@ needed to recreate or extend the system.
 ## Architecture in plain terms
 
 - **5 nodes** share a private WireGuard mesh `10.77.0.0/24`.
-- One node holds the **master lease** (`registry/master.json`, TTL 300s,
+- One node holds the **master lease** (`registry/master.json`, TTL 600s,
   heartbeat every 2 minutes via `swarm-sync.timer`). The master is a role, not a
   fixed machine: any node can claim it with `swarm master` once the lease expires
   (or with `--force`).

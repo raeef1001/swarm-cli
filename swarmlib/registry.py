@@ -9,7 +9,7 @@ import socket
 import time
 import uuid
 
-DEFAULT_TTL = int(os.environ.get("SWARM_LEASE_TTL", "180"))
+DEFAULT_TTL = int(os.environ.get("SWARM_LEASE_TTL", "600"))
 
 MASTER = "registry/master.json"
 CONFIG = "config/swarm.json"
@@ -171,8 +171,7 @@ def heartbeat(t, name, ttl=None):
     if m.get("master") != name:
         return {"ok": False, "master": m.get("master"), "reason": "not master"}
     m["heartbeat"] = time.time()
-    if ttl:
-        m["ttl"] = int(ttl)
+    m["ttl"] = int(ttl or DEFAULT_TTL)
     t.write_json(MASTER, m, msg=f"lease: heartbeat {name}")
     return {"ok": True, **m}
 

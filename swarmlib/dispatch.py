@@ -9,7 +9,8 @@ from .oc import OC, assistant_text, idle_outcome
 def local_port():
     if os.environ.get("SWARM_LOCAL_PORT"):
         return int(os.environ["SWARM_LOCAL_PORT"])
-    for p in (49374, 4096):
+    # Prefer the systemd OpenCode port (4096); legacy hosts may only run 49374.
+    for p in (4096, 49374):
         if OC("127.0.0.1", p).online():
             return p
     return 4096
