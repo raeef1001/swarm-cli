@@ -39,8 +39,10 @@ def render(t):
         lines.append(f"- {x['name']} - mesh `{x.get('wg_ip') or '-'}` - {x.get('role') or 'servant'} - `ssh root@{x.get('host')}`")
     lines += [
         "",
-        "Useful commands: `swarm status`, `swarm task \"...\" --node <node>`, "
+        "Useful commands: `swarm status`, `swarm run \"goal\"` (master plans and dispatches "
+        "across the swarm with progress), `swarm tasks --watch`, `swarm task \"...\" --node <node>`, "
         "`swarm mesh status`, `swarm session list`, `swarm secret list`.",
+        "Swarm chat and session backups are Redis-backed on rafy-a3 (10.77.0.4:6379).",
         "",
         "Rules: never print secret values; a node only acts on a chat message that mentions it "
         "(`@name`); the master is a lease, not a fixed machine.",
