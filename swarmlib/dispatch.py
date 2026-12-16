@@ -20,17 +20,19 @@ def endpoint_for(t, name):
         raise RuntimeError(f"node '{name}' is not registered (swarm nodes add ...)")
     if name == registry.node_name():
         return "127.0.0.1", local_port(), "http"
-    return n.get("host") or "127.0.0.1", int(n.get("port") or 4096), n.get("scheme") or "http"
+    return n.get("wg_ip") or n.get("host") or "127.0.0.1", int(n.get("port") or 4096), n.get("scheme") or "http"
 
 
-def dispatch(t, node, prompt, agent=None, wait=False, timeout=1800):
+def dispatch(t, node, prompt, agent=None, wait=False, timeout=1800,
+             parent_id=None, title=None, kind="prompt"):
     """Create a session on `node`, send `prompt`, optionally wait for the result."""
     host, port, scheme = endpoint_for(t, node)
     oc = OC(host, port, scheme=scheme, timeout=min(timeout, 120))
     info = oc.info()  # raises if the node is unreachable
-    s = oc.create_session(title=f"swarm task from {registry.node_name()}", agent=agent)
+    s = oc.create_session(title=title or f"swarm task from {registry.node_name()}", agent=agent)
     sid = s.get("id")
-    rec = registry.new_task(t, node, prompt, session_id=sid)
+    rec = registry.new_task(t, node, prompt, session_id=sid, parent_id=parent_id,
+                            title=title, kind=kind)
     try:
         oc.prompt(sid, prompt)
         registry.update_task(t, rec["id"], status="running")

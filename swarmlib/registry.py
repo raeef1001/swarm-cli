@@ -196,15 +196,21 @@ def is_master(t, name):
 TASK_DIR = "tasks"
 
 
-def new_task(t, node, prompt, session_id=None, kind="prompt"):
+def new_task(t, node, prompt, session_id=None, kind="prompt", parent_id=None,
+             title=None, steps=None, progress=0, meta=None, status="dispatched"):
     tid = "task-" + uuid.uuid4().hex[:10]
     rec = {
         "id": tid,
         "node": node,
         "kind": kind,
+        "title": title or (prompt or "")[:80],
         "prompt": prompt,
-        "status": "dispatched",
+        "status": status,
         "session_id": session_id,
+        "parent_id": parent_id,
+        "progress": int(progress),
+        "steps": steps or [],
+        "meta": meta or {},
         "created": time.time(),
         "updated": time.time(),
         "result": None,
@@ -219,9 +225,38 @@ def update_task(t, tid, commit=True, **kw):
     rec = t.read_json(rel)
     if not rec:
         raise KeyError(tid)
+    if kw.get("status") == "done" and "progress" not in kw:
+        kw["progress"] = 100
     rec.update(kw)
     rec["updated"] = time.time()
     t.write_json(rel, rec, msg=f"task: {tid} {rec.get('status')}" if commit else None)
+    return rec
+
+
+def active_tasks(t, limit=20):
+    """Tasks in dispatch/running/queued state (newest first)."""
+    out = [r for r in recent_tasks(t, 200) if r.get("status") in ("queued", "dispatched", "running", "paused")]
+    return out[:limit]
+
+
+def task_summary(r):
+    """Compact human/dashboard view of a task with derived progress."""
+    rec = dict(r or {})
+    steps = rec.get("steps") or []
+    if steps:
+        done = sum(1 for s in steps if s.get("status") in ("done", "succeeded"))
+        failed = sum(1 for s in steps if s.get("status") == "failed")
+        rec["steps_done"] = done
+        rec["steps_failed"] = failed
+        rec["steps_total"] = len(steps)
+        if rec.get("status") in ("done", "failed"):
+            pct = 100
+        else:
+            active_bonus = 0.5 if any(s.get("status") == "running" for s in steps) else 0
+            pct = int(round(100.0 * (done + active_bonus) / max(1, len(steps))))
+        rec["progress"] = max(int(rec.get("progress") or 0), min(100, pct))
+    elif rec.get("status") == "done":
+        rec["progress"] = 100
     return rec
 
 

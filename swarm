@@ -34,6 +34,8 @@ from swarmlib import registry
 from swarmlib import secrets as sec
 from swarmlib import mesh
 from swarmlib import dispatch as swarm_dispatch
+from swarmlib import orchestrator as swarm_orchestrator
+from swarmlib import bootstrap as swarm_bootstrap
 from swarmlib.dispatch import local_port, endpoint_for
 from swarmlib.oc import OC, OCError, assistant_text, idle_outcome
 
@@ -68,10 +70,20 @@ def _opencode_bin():
     return shutil.which("opencode") or os.environ.get("OPENCODE") or "/root/.opencode/bin/opencode"
 
 
+def systemd_available():
+    return os.path.isdir("/run/systemd/system") and not os.environ.get("SWARM_NO_SYSTEMD")
+
+
 def ensure_local_opencode():
     p = local_port()
     if OC("127.0.0.1", p).online():
         return p
+    if systemd_available() and os.path.exists("/etc/systemd/system/opencode-swarm.service"):
+        subprocess.run(["systemctl", "start", "opencode-swarm"], capture_output=True, text=True)
+        for _ in range(20):
+            time.sleep(1)
+            if OC("127.0.0.1", 4096).online():
+                return 4096
     binp = _opencode_bin()
     if not os.path.exists(binp):
         warn("opencode binary not found; cannot start a local server")
@@ -100,6 +112,12 @@ def ensure_dashboard():
     if not os.path.exists(DASHBOARD):
         warn(f"dashboard not found at {DASHBOARD}")
         return False
+    if systemd_available() and os.path.exists("/etc/systemd/system/swarm-dashboard.service"):
+        subprocess.run(["systemctl", "start", "swarm-dashboard"], capture_output=True, text=True)
+        for _ in range(16):
+            time.sleep(0.5)
+            if port_open("127.0.0.1", DASHBOARD_PORT):
+                return True
     os.makedirs("/tmp/opencode", exist_ok=True)
     log = open("/tmp/opencode/swarm-dashboard.log", "ab")
     subprocess.Popen([sys.executable, DASHBOARD], stdout=log, stderr=log,
@@ -204,11 +222,65 @@ def cmd_enroll(a):
     print(json.dumps({"ok": True, "node": n, "truth": t.root}, sort_keys=True))
 
 
+def restart_services():
+    """Restart OpenCode and dashboard after the shared password changed (systemd nodes)."""
+    if os.environ.get("SWARM_NO_RESTART") or not os.path.isdir("/run/systemd/system"):
+        return
+    for unit in ("opencode-swarm", "swarm-dashboard"):
+        if os.path.exists(f"/etc/systemd/system/{unit}.service"):
+            subprocess.run(["systemctl", "restart", unit], capture_output=True, text=True)
+
+
 def cmd_join(a):
+    """Join a swarm: via SSH to an existing master, or via the private truth repo on GitHub."""
     master = a.master
+    repo = getattr(a, "repo", None) or (master if master and master.startswith(("http://", "https://", "git@")) else None)
     if a.name:
         registry.set_node_name(a.name)
     name = registry.node_name()
+    t = Truth()
+    token = getattr(a, "token", None) or os.environ.get("SWARM_GH_TOKEN") or os.environ.get("GH_TOKEN")
+    if repo:
+        # GitHub bootstrap: no SSH to the master needed.
+        if token:
+            os.makedirs("/root/fleet/secrets", mode=0o700, exist_ok=True)
+            gp = "/root/fleet/secrets/github.token"
+            if not os.path.exists(gp):
+                with open(gp, "w") as f:
+                    f.write(token)
+                os.chmod(gp, 0o600)
+        if not t.exists(".git"):
+            os.makedirs(os.path.dirname(t.root), exist_ok=True)
+            if os.path.isdir(t.root) and not os.listdir(t.root):
+                os.rmdir(t.root)
+            ok(f"cloning truth store from {redact(repo)}")
+            swarm_bootstrap.clone_truth(repo, token, t.root)
+            t.git("remote", "set-url", "origin", repo)
+            if token:
+                t.git("config", "credential.helper",
+                      "!f() { echo username=x-access-token; echo password=$(cat /root/fleet/secrets/github.token); }; f")
+        restored = swarm_bootstrap.restore_secrets(repo, token, getattr(a, "secrets_repo", None))
+        if restored.get("restored"):
+            ok("restored recovery secrets: " + ", ".join(restored["restored"]))
+        elif restored.get("errors"):
+            warn("some recovery secrets missing: " + ", ".join(restored["errors"]))
+        if restored.get("opencode_password_changed"):
+            restart_services()
+        t = Truth().ensure()
+        t.sync()
+        age_pub = sec.ensure_identity()
+        port = ensure_local_opencode()
+        ensure_dashboard()
+        registry.register_node(t, name, host=registry.local_ip(), port=port,
+                               role="servant", age_pubkey=age_pub)
+        t.sync()
+        ok(f"joined swarm from GitHub; node={name}; secrets={'ready' if sec.has_identity() else 'missing'}")
+        print(f"  truth      {t.root} ({redact(t.remote_url())})")
+        print(f"  opencode   http://127.0.0.1:{port}")
+        print(f"  dashboard  http://127.0.0.1:{DASHBOARD_PORT}")
+        return
+    if not master:
+        fail("usage: swarm join <master-ip> | swarm join --repo <truth-github-url> --token <token>")
     t = Truth()
     age_pub = sec.ensure_identity()
     if not t.exists(".git"):
@@ -238,6 +310,7 @@ def cmd_join(a):
         else:
             os.chmod("/root/fleet/secrets/age.key", 0o600)
             ok("copied the master age identity (this node can decrypt all swarm secrets)")
+    ensure_dashboard()
     ok(f"joined swarm; master={master}; node={name}")
     print("  opencode on this node must listen on 0.0.0.0:4096 for the master to drive it.")
 
@@ -245,9 +318,16 @@ def cmd_join(a):
 def cmd_sync(a):
     t = Truth().ensure()
     name = registry.node_name()
+    # pull first: another node may have claimed the master lease since our last sync
+    res = t.sync()
     if registry.is_master(t, name):
         registry.heartbeat(t, name)
-    res = t.sync()
+        res = t.sync()
+    try:
+        from swarmlib import context as swarm_context
+        swarm_context.install(t)
+    except Exception:
+        pass
     if res.get("skipped"):
         warn(res["skipped"])
     elif res.get("ok"):
@@ -274,7 +354,7 @@ def cmd_status(a):
     nodes = registry.list_nodes(t)
     rows = []
     for n in nodes:
-        online = "yes" if port_open(n.get("host", ""), n.get("port", 4096), 0.3) else "-"
+        online = "yes" if port_open(n.get("wg_ip") or n.get("host", ""), n.get("port", 4096), 0.3) else "-"
         if n.get("name") == me:
             online = "yes" if OC("127.0.0.1", local_port()).online() else "-"
         rows.append([n["name"], n.get("role", "servant"), f"{n.get('host')}:{n.get('port')}",
@@ -286,11 +366,14 @@ def cmd_status(a):
     print(f"\ncredentials  {len(active)} active / {len(creds)} total")
     for c in active:
         print(f"  {c['name']:<20} {c.get('service', ''):<14} grants: {', '.join(c.get('grants') or []) or '-'}")
-    tasks = registry.recent_tasks(t, 8)
+    tasks = [registry.task_summary(r) for r in registry.recent_tasks(t, 8)]
     if tasks:
         print("\nrecent tasks")
         for r in tasks:
-            print(f"  {r['id']}  {r.get('status', ''):<10} {r.get('node', ''):<16} {r.get('prompt', '')[:60]}")
+            pct = int(r.get("progress") or 0)
+            bar = "#" * (pct // 10) + "-" * (10 - pct // 10)
+            print(f"  {r['id']}  {r.get('status', ''):<10} {pct:>3}% [{bar}] {r.get('node', ''):<16} "
+                  f"{r.get('title') or (r.get('prompt') or '')[:60]}")
 
 
 def cmd_nodes(a):
@@ -417,6 +500,13 @@ def cmd_up(a):
         ok(f"pulled latest from {res.get('remote')}")
     elif not res.get("skipped"):
         warn("could not sync with origin; continuing with the local copy")
+    restored = swarm_bootstrap.restore_secrets(repo or t.remote_url(), token, getattr(a, "secrets_repo", None))
+    if restored.get("restored"):
+        ok("restored recovery secrets from " + str(restored.get("repo")) + ": " + ", ".join(restored["restored"]))
+    elif restored.get("errors"):
+        warn("recovery secrets not fully restored: " + ", ".join(restored["errors"])[:200])
+    if restored.get("opencode_password_changed"):
+        restart_services()
     name = registry.node_name()
     had = sec.has_identity()
     age_pub = sec.ensure_identity()
@@ -469,6 +559,104 @@ def cmd_mesh(a):
             print("\n" + s["live"])
 
 
+def cmd_session(a):
+    from swarmlib import session_backup as sb
+    if a.action == "backup":
+        res = sb.backup(force=a.force)
+        if not a.quiet:
+            print(json.dumps(res, indent=2))
+    elif a.action == "list":
+        rows = [[m.get("node"),
+                 time.strftime("%Y-%m-%d %H:%M", time.localtime(m.get("ts", 0))),
+                 f"{(m.get('size') or 0) / 1e6:.1f} MB",
+                 f"{(m.get('db_size') or 0) / 1e6:.1f} MB"] for m in sb.list_backups()]
+        print_table(rows or [["(none)", "", "", ""]], ["NODE", "BACKED UP", "BLOB", "DB"])
+    elif a.action == "get":
+        if not a.node:
+            fail("usage: swarm session get <node> [--out FILE]")
+        res = sb.get_session(a.node, a.out)
+        ok(f"saved {a.node} session to {res['out']} ({res['db_size'] / 1e6:.1f} MB)")
+
+
+def cmd_context(a):
+    from swarmlib import context as swarm_context
+    t = Truth().ensure()
+    if a.install:
+        changed = swarm_context.install(t, a.path)
+        ok(("updated " if changed else "unchanged ") + a.path)
+    else:
+        print(swarm_context.render(t))
+
+
+def cmd_run(a):
+    """Give the master a high-level goal; the orchestrator plans + runs it across the swarm."""
+    t = Truth().ensure()
+    nodes = [x.strip() for x in (a.nodes or "").split(",") if x.strip()] or None
+    rec = swarm_orchestrator.start(t, a.goal, nodes=nodes, background=True,
+                                   planner_timeout=a.plan_timeout)
+    tid = rec["id"]
+    ok(f"task {tid} started" + (f" on {', '.join(nodes)}" if nodes else " across the swarm"))
+    if not a.wait:
+        print(f"  follow: swarm tasks --watch  (or swarm tasks {tid})")
+        return
+    seen = {}
+    last_progress = -1
+    while True:
+        cur = registry.get_task(t, tid) or {}
+        cur = registry.task_summary(cur)
+        pct = int(cur.get("progress") or 0)
+        for st in cur.get("steps") or []:
+            key = (st.get("id"), st.get("status"), st.get("node"))
+            if key not in seen:
+                seen[key] = True
+                print(f"  [{pct:>3}%] {st.get('id')} {st.get('status'):<8} {st.get('title', '')[:70]} → {st.get('node')}")
+        if pct != last_progress:
+            last_progress = pct
+        if cur.get("status") in ("done", "failed"):
+            print()
+            for st in cur.get("steps") or []:
+                mark = "✓" if st.get("status") == "done" else "✗"
+                print(f"{mark} {st.get('title')} ({st.get('node')}): {(st.get('result') or '')[:600]}")
+            if cur.get("status") == "failed":
+                fail("task failed: " + str(cur.get("result") or "")[:500])
+            ok(f"task {tid} done in {int((cur.get('updated') or time.time()) - (cur.get('created') or time.time()))}s")
+            return
+        time.sleep(1.5)
+
+
+def cmd_tasks(a):
+    """Show swarm tasks with progress bars; --watch polls until active tasks finish."""
+    t = Truth().ensure()
+    while True:
+        if a.task:
+            raw = registry.get_task(t, a.task)
+            if not raw:
+                fail("unknown task")
+            tasks = [registry.task_summary(raw)]
+        else:
+            tasks = [registry.task_summary(r) for r in registry.recent_tasks(t, a.limit)]
+        if a.watch:
+            print("\033[2J\033[H", end="")
+        rows = []
+        for r in tasks:
+            pct = int(r.get("progress") or 0)
+            bar = "#" * (pct // 10) + "-" * (10 - pct // 10)
+            rows.append([r["id"], r.get("status", ""), f"{pct:>3}% [{bar}]",
+                         r.get("node", ""), (r.get("title") or r.get("prompt") or "")[:55]])
+        print_table(rows or [["(no tasks)", "", "", "", ""]], ["TASK", "STATUS", "PROGRESS", "NODE", "GOAL"])
+        if a.task:
+            rec = tasks[0]
+            for st in rec.get("steps") or []:
+                mark = {"done": "✓", "failed": "✗", "running": "▶"}.get(st.get("status"), "·")
+                print(f"  {mark} {st.get('id')} {st.get('title')} → {st.get('node')} [{st.get('status')}]")
+            if rec.get("result"):
+                print("\n" + str(rec["result"])[:4000])
+        active = [x for x in tasks if x.get("status") not in ("done", "failed")]
+        if not a.watch or not active:
+            return
+        time.sleep(2)
+
+
 def cmd_dashboard(a):
     if ensure_dashboard():
         ok(f"dashboard on http://127.0.0.1:{DASHBOARD_PORT}")
@@ -494,9 +682,12 @@ def build_parser():
     s = sub.add_parser("release", help="release the master lease")
     s.set_defaults(func=cmd_release)
 
-    s = sub.add_parser("join", help="join an existing swarm via its master")
-    s.add_argument("master")
+    s = sub.add_parser("join", help="join an existing swarm (SSH master, or --repo via GitHub)")
+    s.add_argument("master", nargs="?")
     s.add_argument("--name")
+    s.add_argument("--repo", help="truth GitHub repo URL (bootstrap without SSH)")
+    s.add_argument("--token", help="GitHub token for private truth/secrets repos")
+    s.add_argument("--secrets-repo", help="override recovery secrets repo (default <owner>/swarm-secrets)")
     s.add_argument("--with-key", action="store_true",
                    help="also copy the master age identity (lets this node decrypt every swarm secret)")
     s.set_defaults(func=cmd_join)
@@ -550,6 +741,20 @@ def build_parser():
     s = sub.add_parser("dashboard", help="start the swarm dashboard if needed")
     s.set_defaults(func=cmd_dashboard)
 
+    s = sub.add_parser("run", help="give the master a goal; swarm plans, dispatches and tracks progress")
+    s.add_argument("goal")
+    s.add_argument("--nodes", help="comma separated node subset (default: whole swarm)")
+    s.add_argument("--wait", action="store_true", default=True)
+    s.add_argument("--no-wait", dest="wait", action="store_false")
+    s.add_argument("--plan-timeout", type=int, default=120)
+    s.set_defaults(func=cmd_run)
+
+    s = sub.add_parser("tasks", help="list tasks with progress bars (optionally watch one task)")
+    s.add_argument("task", nargs="?")
+    s.add_argument("--watch", action="store_true")
+    s.add_argument("--limit", type=int, default=15)
+    s.set_defaults(func=cmd_tasks)
+
     s = sub.add_parser("up", help="pull from GitHub, become master, open OpenCode on this node")
     s.add_argument("--repo")
     s.add_argument("--token")
@@ -557,12 +762,26 @@ def build_parser():
     s.add_argument("--force", action="store_true", help="take over an active master lease")
     s.add_argument("--ttl", type=int, default=300)
     s.add_argument("--no-open", action="store_true", help="do not create a web UI pairing link")
+    s.add_argument("--secrets-repo", help="override recovery secrets repo (default <owner>/swarm-secrets)")
     s.set_defaults(func=cmd_up)
 
     s = sub.add_parser("mesh", help="WireGuard mesh (join/sync/up/down/status)")
     s.add_argument("action", nargs="?", default="status", choices=["join", "sync", "up", "down", "status"])
     s.add_argument("--no-up", action="store_true", help="join without bringing the interface up")
     s.set_defaults(func=cmd_mesh)
+
+    s = sub.add_parser("session", help="backup/fetch OpenCode sessions through Redis on rafy-a3")
+    s.add_argument("action", choices=["backup", "list", "get"])
+    s.add_argument("node", nargs="?")
+    s.add_argument("--out")
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--quiet", action="store_true")
+    s.set_defaults(func=cmd_session)
+
+    s = sub.add_parser("context", help="show/install the swarm context agents read (AGENTS.md)")
+    s.add_argument("--install", action="store_true")
+    s.add_argument("--path", default="/root/AGENTS.md")
+    s.set_defaults(func=cmd_context)
 
     return p
 

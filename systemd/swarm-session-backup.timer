@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the OpenCode session database every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30
+
+[Install]
+WantedBy=timers.target

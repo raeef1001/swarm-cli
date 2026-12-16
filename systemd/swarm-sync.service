@@ -1,0 +1,7 @@
+[Unit]
+Description=Sync the swarm truth store (pull --rebase + push) and refresh the master lease
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/swarm sync --quiet

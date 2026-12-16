@@ -1,0 +1,14 @@
+[Unit]
+Description=Swarm dashboard (control plane for master/servant OpenCode nodes)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /root/swarm-dashboard/server.py
+Restart=always
+RestartSec=3
+WorkingDirectory=/root/swarm-dashboard
+
+[Install]
+WantedBy=multi-user.target

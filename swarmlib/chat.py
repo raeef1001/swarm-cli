@@ -11,6 +11,7 @@ import urllib.request
 
 from . import registry
 from . import chat_store as store
+from . import redis_chat
 from .chat_mentions import resolve_mentions
 
 DASHBOARD_PORT = int(os.environ.get("SWARM_DASHBOARD_PORT", "8787"))
@@ -24,30 +25,64 @@ def resolve(t, text):
     return resolve_mentions(text or "", node_names(t), registry.master_info(t).get("master"))
 
 
+_migrated = False
+
+
+def _write_message(t, msg, commit=True):
+    global _migrated
+    try:
+        if not _migrated:
+            try:
+                redis_chat.migrate_from_dir(t.root)
+            except Exception:
+                pass
+            _migrated = True
+        redis_chat.add(msg)
+        return "redis"
+    except Exception:
+        store.write_message(t.root, msg)
+        if commit:
+            t.commit(f"chat: {msg['id']} from {msg.get('from')}",
+                     f"chat/messages/{msg['id']}.json")
+        return "file"
+
+
 def post(t, from_node, text, kind="user", files=None, reply_to=None,
          approval_id=None, trace_of=None, extra=None, commit=True):
-    """Write a chat message, resolving mentions deterministically."""
+    """Write a chat message (Redis fast path, file fallback), resolving mentions."""
     r = resolve(t, text)
     msg = store.new_message(
         from_node, text or "", kind=kind, mentions=r["mentions"], files=files,
         reply_to=reply_to, approval_id=approval_id, trace_of=trace_of,
         extra={**(extra or {}), "unknown_mentions": r["unknown"], "all": r["all"]})
-    store.write_message(t.root, msg)
-    if commit:
-        t.commit(f"chat: {msg['id']} from {from_node}",
-                 f"chat/messages/{msg['id']}.json")
+    _write_message(t, msg, commit=commit)
     if r["unknown"]:
         note = store.new_message(
             "swarm", "Unknown mention(s): " + ", ".join("@" + u for u in r["unknown"])
             + " - not routed.", kind="system")
-        store.write_message(t.root, note)
-        if commit:
-            t.commit(f"chat: {note['id']} system", f"chat/messages/{note['id']}.json")
+        _write_message(t, note, commit=commit)
     return msg
 
 
 def messages(t, since=None, limit=200):
-    return store.list_messages(t.root, since, limit)
+    global _migrated
+    try:
+        if not _migrated:
+            try:
+                redis_chat.migrate_from_dir(t.root)
+            except Exception:
+                pass
+            _migrated = True
+        return redis_chat.messages(since=since, limit=limit)
+    except Exception:
+        return store.list_messages(t.root, since, limit)
+
+
+def message(t, msg_id):
+    try:
+        return redis_chat.get(msg_id) or store.get_message(t.root, msg_id)
+    except Exception:
+        return store.get_message(t.root, msg_id)
 
 
 def token():

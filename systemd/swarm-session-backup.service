@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up this node's OpenCode session database to Redis on rafy-a3
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/swarm session backup --quiet
+TimeoutStartSec=600

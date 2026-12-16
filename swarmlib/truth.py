@@ -199,6 +199,30 @@ class Truth:
         else:
             self.git("remote", "add", "origin", url)
 
+    def _resolve_lease(self):
+        """If the only rebase conflict is registry/master.json, keep the highest term."""
+        st = self.git("status", "--porcelain", check=False).stdout
+        conflicted = sorted({l[3:] for l in st.splitlines()
+                             if l[:2] in ("UU", "AA", "DU", "UD", "AU", "UA")})
+        if conflicted != ["registry/master.json"]:
+            return False
+
+        def stage(n):
+            r = self.git("show", f":{n}:registry/master.json", check=False)
+            try:
+                return json.loads(r.stdout) if r.returncode == 0 else {}
+            except Exception:
+                return {}
+
+        ours, theirs = stage(2), stage(3)
+        best = max((ours, theirs), key=lambda m: (int(m.get("term", 0)), float(m.get("heartbeat", 0))))
+        self.write_text("registry/master.json", json.dumps(best, indent=2, sort_keys=True) + "\n")
+        self.git("add", "registry/master.json")
+        env = dict(os.environ, GIT_EDITOR="true")
+        r = subprocess.run(["git", "rebase", "--continue"], cwd=self.root,
+                           capture_output=True, text=True, env=env)
+        return r.returncode == 0
+
     def sync(self):
         """Pull --rebase then push. Best effort; never raises for network issues."""
         url = self.remote_url()
@@ -210,10 +234,15 @@ class Truth:
                 self.git("add", "-A")
                 self.git("commit", "-q", "-m", "sync: pending state", check=False)
             pull = self.git("pull", "--rebase", "--autostash", check=False)
+            resolved = False
+            if pull.returncode != 0 and self._resolve_lease():
+                resolved = True
+                pull = subprocess.CompletedProcess(pull.args, 0, "lease conflict resolved (highest term kept)\n", "")
             push = self.git("push", check=False)
         return {
             "ok": push.returncode == 0,
             "remote": redact(url),
+            "lease_conflict_resolved": resolved,
             "pull": redact((pull.stdout + pull.stderr).strip())[-400:],
             "push": redact((push.stdout + push.stderr).strip())[-400:],
         }

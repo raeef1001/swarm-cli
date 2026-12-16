@@ -1,0 +1,2348 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Runs — Runagent</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#34D399', 'warning': '#FBBF24',
+        'light-primary': '#00666C', 'light-on-primary': '#FFFFFF', 'light-primary-container': '#008189', 'light-on-primary-container': '#F4FEFF',
+        'light-secondary': '#575C82', 'light-on-secondary': '#FFFFFF', 'light-secondary-container': '#CDD1FE', 'light-on-secondary-container': '#292E51',
+        'light-tertiary': '#7B5500', 'light-on-tertiary': '#FFFFFF', 'light-tertiary-container': '#9B6C00', 'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A', 'light-on-error': '#FFFFFF', 'light-error-container': '#FFDAD6', 'light-on-error-container': '#93000A',
+        'light-background': '#F6FAFA', 'light-on-background': '#171C1D', 'light-surface': '#F6FAFA', 'light-surface-dim': '#D6DBDB', 'light-surface-bright': '#F6FAFA', 'light-surface-container-lowest': '#FFFFFF', 'light-surface-container-low': '#F0F4F4', 'light-surface-container': '#EAEFEF', 'light-surface-container-high': '#E4E9E9', 'light-surface-container-highest': '#DFE3E3', 'light-on-surface': '#171C1D', 'light-surface-variant': '#D8E5E6', 'light-on-surface-variant': '#3D494A', 'light-outline': '#6D797A', 'light-outline-variant': '#BCC9CA', 'light-inverse-surface': '#2C3132',
+        'dark-primary': '#6B9FFF', 'dark-on-primary': '#081C3A', 'dark-primary-container': '#3B6FD4', 'dark-on-primary-container': '#F5F9FF',
+        'dark-secondary': '#8B6DF8', 'dark-on-secondary': '#1B1042', 'dark-secondary-container': '#342868', 'dark-on-secondary-container': '#E8E2FF',
+        'dark-tertiary': '#A855F7', 'dark-on-tertiary': '#25073E', 'dark-tertiary-container': '#6B21A8', 'dark-on-tertiary-container': '#F5E8FF',
+        'dark-error': '#EF4444', 'dark-on-error': '#3B0606', 'dark-error-container': '#7F1D1D', 'dark-on-error-container': '#FECACA',
+        'dark-background': '#0D0D0F', 'dark-on-background': '#F4F4F5', 'dark-surface': '#0D0D0F', 'dark-surface-dim': '#0A0A0C', 'dark-surface-bright': '#27272B', 'dark-surface-container-lowest': '#111114', 'dark-surface-container-low': '#161619', 'dark-surface-container': '#1B1B1F', 'dark-surface-container-high': '#222227', 'dark-surface-container-highest': '#2A2A30', 'dark-on-surface': '#F4F4F5', 'dark-surface-variant': '#27272B', 'dark-on-surface-variant': '#9CA3AF', 'dark-outline': '#71717A', 'dark-outline-variant': '#27272B', 'dark-inverse-surface': '#F4F4F5', 'dark-inverse-on-surface': '#161619', 'dark-inverse-primary': '#69D6DF',
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '6px', 'md': '8px', 'lg': '12px', 'full': '9999px' },
+      spacing: { 'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '12px', 'gutter-lg': '16px', 'gutter-xl': '24px', 'section': '32px', 'page-margin': '24px' },
+      fontFamily: { 'display': ['"Sora"', 'sans-serif'], 'headline': ['"Sora"', 'sans-serif'], 'title': ['"Geist"', 'sans-serif'], 'body': ['"Geist"', 'sans-serif'], 'label': ['"Geist"', 'sans-serif'], 'mono': ['"Geist Mono"', 'monospace'] },
+      fontSize: { 'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }], 'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }], 'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }], 'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '600' }], 'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }], 'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }], 'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }], 'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }], 'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }], 'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }], 'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }] },
+      transitionDuration: { 'state-change': '100ms', 'surface-enter': '180ms', 'surface-exit': '120ms' },
+      transitionTimingFunction: { 'state-change': 'ease-out', 'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)', 'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)' },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;family=Geist:wght@400;500;600&amp;family=Sora:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .nav-active { background: #222227 !important; color: #F4F4F5 !important; }
+    .monitor-active { background: #222227 !important; color: #F4F4F5 !important; border-color: #34D399 !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row">
+    <!-- Left Sidebar -->
+    <aside class="w-full lg:w-56 shrink-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col">
+      <div class="p-gutter-lg flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface flex items-center justify-center shrink-0">
+            <span class="font-label text-label-sm">R</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Rafy</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Swarm Pro+</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Account menu" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_vert</span>
+        </button>
+      </div>
+
+      <nav aria-label="Primary" class="p-gutter-md flex flex-col gap-gutter-xs" id="side-nav">
+        <button type="button" data-view="runs" aria-current="page" class="nav-item nav-active flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-left text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_list</span>
+          <span class="font-label text-label-lg">Agent Runs</span>
+        </button>
+        <button type="button" data-view="chat" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-left text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">forum</span>
+          <span class="font-label text-label-lg">Swarm Chat</span>
+        </button>
+        <button type="button" data-view="swarm" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-left text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          <span class="font-label text-label-lg">Swarm &amp; Keys</span>
+        </button>
+        <button type="button" data-view="monitor" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-left text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+          <span class="font-label text-label-lg">Monitor</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="px-page-margin pt-gutter-xl pb-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="page-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Agent Runs</h1>
+          <p id="page-subtitle" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Real-time monitoring across all agents · <span id="nodes-online-label">swarm nodes</span> · live
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="inline-flex items-center rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs border-r border-light-outline-variant dark:border-dark-outline-variant">
+              <span id="live-dot" class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+              <span id="live-label" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Active</span>
+            </span>
+            <button id="disconnect-btn" type="button" class="px-gutter-md py-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+              <span class="font-label text-label-lg">Disconnect</span>
+            </button>
+          </div>
+
+          <button type="button" id="new-alert-btn" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg">New alert</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="px-page-margin pb-page-margin flex flex-col gap-gutter-xl">
+      <div id="view-runs" class="flex flex-col gap-gutter-xl">
+        <!-- Top Bento: 2x2 KPI Cards (Left 5 cols) + Total LLMs Cost Chart (Right 7 cols) -->
+        <section aria-label="Agent metrics and LLM cost" class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+          <div class="xl:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
+            <article class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+                  <h2 class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total runs</h2>
+                </span>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">more_horiz</span>
+              </header>
+              <div class="flex flex-col gap-gutter-sm">
+                <p id="kpi-total" class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">—</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">all sessions (local DB)</p>
+              </div>
+            </article>
+
+            <article class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  <h2 class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Success rate</h2>
+                </span>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">more_horiz</span>
+              </header>
+              <div class="flex flex-col gap-gutter-sm">
+                <p id="kpi-success" class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">—</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">succeeded sessions</p>
+              </div>
+            </article>
+
+            <article class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+                  <h2 class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">P95 latency</h2>
+                </span>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">more_horiz</span>
+              </header>
+              <div class="flex flex-col gap-gutter-sm">
+                <p id="kpi-p95" class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">—</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">session duration p95</p>
+              </div>
+            </article>
+
+            <article class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error" aria-hidden="true"></span>
+                  <h2 class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Error rate</h2>
+                </span>
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">more_horiz</span>
+              </header>
+              <div class="flex flex-col gap-gutter-sm">
+                <p id="kpi-errors" class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">—</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">failed sessions</p>
+              </div>
+            </article>
+          </div>
+
+          <article class="xl:col-span-7 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md relative">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Total LLMs Cost</h2>
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">more_horiz</span>
+            </header>
+
+            <div class="relative flex gap-gutter-md items-end pt-gutter-xl">
+              <div class="flex flex-col justify-between h-44 text-right pr-gutter-xs shrink-0">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" id="y-max">—</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" id="y-mid">—</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums"> </span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">0</span>
+              </div>
+
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div id="llm-cost-bars" class="h-44 flex items-end justify-between gap-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant pb-px"></div>
+                <div class="flex items-center justify-between pt-gutter-xs">
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" id="x-first">-28h</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">now</span>
+                </div>
+              </div>
+
+              <div class="hidden sm:flex flex-col gap-gutter-xs p-gutter-md rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant absolute top-2 right-16 z-10 shadow-lg">
+                <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" id="tt-hour">tokens / hour</span>
+                <div class="flex items-center justify-between gap-gutter-lg">
+                  <span class="inline-flex items-center gap-gutter-xs"><span class="w-2 h-2 rounded-sm bg-light-primary dark:bg-dark-primary"></span><span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Peak hour</span></span>
+                  <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" id="tt-peak">—</span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-lg">
+                  <span class="inline-flex items-center gap-gutter-xs"><span class="w-2 h-2 rounded-sm bg-light-secondary dark:bg-dark-secondary"></span><span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cost (free models)</span></span>
+                  <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">$0.00</span>
+                </div>
+              </div>
+            </div>
+
+            <footer class="flex flex-wrap items-center gap-gutter-lg pt-gutter-xs">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Total tokens (28h) <strong class="text-light-on-surface dark:text-dark-on-surface font-medium" id="chart-total">—</strong></span>
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-sm bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Sessions/hour</span>
+              </span>
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">more_horiz</span>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Bottom Section: Run feed -->
+        <section aria-label="Run feed" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Run feed</h2>
+              <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="font-mono text-mono-sm tabular-nums" id="runs-count">— runs</span>
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="relative">
+                <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input id="feed-search" type="search" placeholder="Search" aria-label="Search runs" class="pl-8 pr-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+              </div>
+              <button type="button" id="filter-btn" aria-label="Filter table" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+              </button>
+              <button type="button" id="export-btn" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">ios_share</span>
+                <span class="font-label text-label-lg">Export Data</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[920px]">
+              <thead class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                <tr>
+                  <th scope="col" class="px-gutter-lg py-gutter-md w-10"><input type="checkbox" aria-label="Select all runs" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary"></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Run ID</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Agent</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tools</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Latency</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tokens</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cost</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Started</span></th>
+                  <th scope="col" class="px-gutter-lg py-gutter-md text-right"><span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Approval</span></th>
+                </tr>
+              </thead>
+              <tbody id="agent-runs-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Swarm Chat: IRC-style stream -- messages, approvals, traces, errors, files -->
+      <section id="view-chat" class="flex flex-col gap-gutter-md" hidden>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Swarm Chat</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">#swarm · everyone sees everything; a node only acts when it is mentioned with @name.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span id="chat-who" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+            <span id="approval-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-mono text-mono-sm" hidden>0</span>
+            <label class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+              <input id="chat-show-traces" type="checkbox"> traces
+            </label>
+          </div>
+        </div>
+        <div id="chat-node-tabs" class="flex flex-wrap items-center gap-gutter-xs" aria-label="Nodes"></div>
+        <div id="chat-node-panel" class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm" hidden>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 id="chat-node-title" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface"></h3>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <a id="chat-node-open" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Open OpenCode UI</a>
+              <button id="chat-node-mention" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Mention</button>
+            </div>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click a session to read its full transcript here.</p>
+          <div id="chat-node-sessions" class="flex flex-col gap-gutter-xs max-h-56 overflow-y-auto"></div>
+        </div>
+        <div id="chat-log" role="log" aria-live="polite" class="h-[58vh] overflow-y-auto rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-gutter-md"></div>
+        <form id="chat-form" class="flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <input id="chat-file" type="file" multiple hidden>
+            <button type="button" id="chat-attach" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:border-success">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">attach_file</span> Attach
+            </button>
+            <span id="chat-files-label" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="relative flex-1">
+              <div id="chat-suggest" hidden class="absolute bottom-full left-0 mb-1 w-full max-h-56 overflow-y-auto rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-lg z-20"></div>
+              <input id="chat-input" type="text" placeholder="Message #swarm as Rafy… (@rafy-a1 to wake a node)" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+            </div>
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+              <span class="font-label text-label-lg">Send</span>
+            </button>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            @node · @all · @everyone · @master · /help
+            <span id="chat-waiting" class="ml-gutter-sm text-warning"></span>
+          </p>
+        </form>
+      </section>
+
+      <!-- Live Traces -->
+      <section id="view-traces" class="flex flex-col gap-gutter-md" hidden>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Live Traces</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Most recent tool calls across all agents.</p>
+        <div id="traces-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <!-- Approvals inbox: agents send you messages/images to approve or choose -->
+      <section id="view-approvals" class="flex flex-col gap-gutter-md" hidden>
+        <div style="border:1px solid rgba(127,127,127,.35);border-radius:16px;overflow:hidden;background:#090a0b">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:rgba(127,127,127,.12)">
+            <h2 style="margin:0;font-size:15px;font-weight:700;color:#fafafa">Book-an-intro-call + email modals <span style="font-weight:400;color:#a3a3a3">(intro modal embeds your real cal.com 15-min booking page; email modal shows mohammadrafy1001@gmail.com with Copy + Open mail app)</span></h2>
+            <a href="https://mohammadrafy.me" target="_blank" rel="noopener" style="color:#4ade80;font-size:13px;white-space:nowrap">Open live site ↗</a>
+          </div>
+          <img src="/media/intro-call-dark.webp" alt="Intro call modal with cal.com embed, dark theme" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:0;background:#090a0b">
+          <img src="/media/email-modal-dark.webp" alt="Email modal with copy and open mail app" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:0;border-top:1px solid rgba(127,127,127,.25)">
+          <details style="border-top:1px solid rgba(127,127,127,.25)">
+            <summary style="cursor:pointer;padding:8px 14px;font-size:12px;color:#a3a3a3">Light theme</summary>
+            <img src="/media/intro-call-light.webp" alt="Intro call modal, light theme" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:0">
+          </details>
+        </div>
+        <div style="border:1px solid rgba(127,127,127,.35);border-radius:16px;overflow:hidden;background:#090a0b">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:rgba(127,127,127,.12)">
+            <h2 style="margin:0;font-size:15px;font-weight:700;color:#fafafa">NEW: Hugging Face section <span style="font-weight:400;color:#a3a3a3">(Hub-style table of rafy2342 models + datasets with HF icons, task pills, downloads, likes and dates — not deployed yet, approve below)</span></h2>
+            <span style="color:#f5c518;font-size:13px;white-space:nowrap">pending approval</span>
+          </div>
+          <img src="/media/hf-section-dark.webp" alt="Hugging Face section preview, dark theme" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:0;background:#090a0b">
+          <details style="border-top:1px solid rgba(127,127,127,.25)">
+            <summary style="cursor:pointer;padding:8px 14px;font-size:12px;color:#a3a3a3">Light theme</summary>
+            <img src="/media/hf-section-light.webp" alt="Hugging Face section preview, light theme" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:0">
+          </details>
+        </div>
+        <div style="border:1px solid rgba(127,127,127,.35);border-radius:16px;overflow:hidden;background:#090a0b">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:rgba(127,127,127,.12)">
+            <h2 style="margin:0;font-size:15px;font-weight:700;color:#fafafa">DevOps / MLOps v4 — live section <span style="font-weight:400;color:#a3a3a3">(single image per card, caption + real stat charts cycle on hover; stack tags as colored icon chips; dashed card hairlines)</span></h2>
+            <a href="https://mohammadrafy.me/#devops" target="_blank" rel="noopener" style="color:#4ade80;font-size:13px;white-space:nowrap">Open live section ↗</a>
+          </div>
+          <img src="/media/devops-v4-dark.webp" alt="DevOps v4 section, dark theme" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:0;background:#090a0b">
+          <details style="border-top:1px solid rgba(127,127,127,.25)">
+            <summary style="cursor:pointer;padding:8px 14px;font-size:12px;color:#a3a3a3">Light theme + hover state</summary>
+            <img src="/media/devops-v4-light.webp" alt="DevOps v4 section, light theme" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:0">
+            <img src="/media/devops-v4-hover.webp" alt="DevOps v4 card while hovered" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border:0">
+          </details>
+        </div>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Approvals</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Agents send you decisions here — messages, images and choices. Pick an option to answer.</p>
+        <div id="approvals-list" class="flex flex-col gap-gutter-md"></div>
+      </section>
+
+      <!-- Monitor: errors, nodes, evaluations, cost and files in one place -->
+      <section id="view-monitor" class="flex flex-col gap-gutter-lg" hidden>
+        <div id="monitor-nav" class="flex flex-wrap items-center gap-gutter-sm" aria-label="Monitor sections">
+          <button type="button" data-monitor="topology" class="monitor-tab px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Topology</button>
+          <button type="button" data-monitor="errors" class="monitor-tab px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Errors</button>
+          <button type="button" data-monitor="dashboards" class="monitor-tab px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Nodes</button>
+          <button type="button" data-monitor="evaluations" class="monitor-tab px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Evaluations</button>
+          <button type="button" data-monitor="cost" class="monitor-tab px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Cost &amp; Usage</button>
+          <button type="button" data-monitor="files" class="monitor-tab px-gutter-md py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Files</button>
+        </div>
+
+      <!-- Topology: live diagram + registry table -->
+      <section id="view-topology" class="flex flex-col gap-gutter-md" hidden>
+        <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Mesh topology</h2>
+            <span id="topology-updated" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">auto-updating</span>
+          </div>
+          <div id="monitor-diagram" class="w-full overflow-x-auto"></div>
+          <div id="monitor-node-table" class="overflow-x-auto"></div>
+        </div>
+      </section>
+
+      <!-- Errors -->
+      <section id="view-errors" class="flex flex-col gap-gutter-md" hidden>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Errors</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Failed and interrupted sessions.</p>
+        <div id="errors-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <!-- Dashboards / Swarm nodes -->
+      <section id="view-dashboards" class="flex flex-col gap-gutter-md" hidden>
+        <div class="flex items-center gap-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Swarm nodes</h2>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="font-mono text-mono-sm tabular-nums" id="nodes-count">6 nodes</span>
+          </span>
+        </div>
+        <div id="nodes-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-md"></div>
+      </section>
+
+      <!-- Swarm & Keys: master lease, nodes, remote commands, credentials -->
+      <section id="view-swarm" class="flex flex-col gap-gutter-md" hidden>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Swarm &amp; Keys</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Single source of truth at <span id="swarm-truth" class="font-mono text-mono-sm">…</span> ·
+              master lease, nodes, credentials and remote commands. Secret values are never shown.
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="swarm-master-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">workspaces</span>
+              <span class="font-label text-label-lg">Become master</span>
+            </button>
+            <button id="swarm-refresh-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+              <span class="font-label text-label-lg">Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="swarm-master-card" class="flex flex-col gap-gutter-xs"></div>
+
+        <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Give the master a goal — the swarm plans and runs it</h3>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">plan → dispatch → progress → summary</span>
+          </div>
+          <form id="swarm-run-form" class="flex flex-col gap-gutter-sm">
+            <textarea id="swarm-run-goal" rows="2" placeholder="Describe the goal… e.g. check all nodes for disk space and report a summary" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"></textarea>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <input id="swarm-run-nodes" placeholder="nodes (optional, comma separated; default all)" aria-label="Nodes" class="flex-1 min-w-[200px] px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm">
+              <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-success text-light-on-surface dark:text-dark-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">rocket_launch</span>
+                <span class="font-label text-label-lg">Run with swarm</span>
+              </button>
+              <span id="swarm-run-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+            </div>
+          </form>
+        </article>
+
+        <div id="swarm-nodes-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-gutter-md"></div>
+
+        <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Send a command to a node</h3>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">master → servant via OpenCode HTTP API</span>
+          </div>
+          <form id="swarm-command-form" class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap gap-gutter-sm">
+              <select id="swarm-command-node" aria-label="Target node" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md"></select>
+              <input id="swarm-command-agent" placeholder="agent (optional)" aria-label="Agent" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            </div>
+            <textarea id="swarm-command-prompt" rows="3" placeholder="Tell the node's OpenCode what to do…" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant font-body text-body-md focus:outline-none focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"></textarea>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-success text-light-on-surface dark:text-dark-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                <span class="font-label text-label-lg">Dispatch</span>
+              </button>
+              <span id="swarm-command-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+            </div>
+          </form>
+          <div id="swarm-tasks" class="flex flex-col gap-gutter-sm"></div>
+        </article>
+
+        <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Credentials</h3>
+            <span class="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+              age-encrypted in the truth repo
+            </span>
+          </div>
+          <div id="swarm-credentials" class="flex flex-col gap-gutter-sm"></div>
+          <form id="swarm-secret-form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-gutter-sm items-end">
+            <input id="swarm-secret-name" required placeholder="name (e.g. huggingface)" aria-label="Secret name" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <input id="swarm-secret-service" placeholder="service" aria-label="Service" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <input id="swarm-secret-value" type="password" required placeholder="value (stored encrypted)" aria-label="Secret value" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <input id="swarm-secret-grants" placeholder="grant to nodes (comma separated)" aria-label="Grant to nodes" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md">
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-success text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
+              <span class="font-label text-label-lg">Add / rotate</span>
+            </button>
+          </form>
+          <p id="swarm-secret-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        </article>
+
+        <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Node bootstrap</h3>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Paste this on a new instance to install the CLI and pull the swarm from GitHub.</span>
+          </div>
+          <div id="swarm-bootstrap" class="flex flex-col gap-gutter-sm"></div>
+        </article>
+
+        <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">OpenCode sessions on <span id="swarm-sessions-node" class="font-mono text-mono-sm">a node</span></h3>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Click a session to read its full transcript here.</span>
+          </div>
+          <div id="swarm-sessions" class="flex flex-col gap-gutter-sm"></div>
+        </article>
+      </section>
+
+      <!-- Evaluations -->
+      <section id="view-evaluations" class="flex flex-col gap-gutter-md" hidden>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Evaluations</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sessions, success and tokens by agent + model.</p>
+        <div id="evals-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <!-- Cost & Usage -->
+      <section id="view-cost" class="flex flex-col gap-gutter-md" hidden>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Cost &amp; Usage</h2>
+        <div id="cost-account" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md"></div>
+        <div id="cost-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <!-- Files: upload files for the agent (stored in uploads/, agent can read them) -->
+      <section id="view-files" class="flex flex-col gap-gutter-md" hidden>
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Files</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload files here and the agent can use them — they are saved on the server under <span class="font-mono text-mono-sm">uploads/</span>. Max 50MB per file. Uploads are also announced in Swarm Chat.</p>
+        <div id="upload-dropzone" class="rounded-md border-2 border-dashed border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-xl flex flex-col items-center gap-gutter-sm cursor-pointer select-none">
+          <span class="material-symbols-outlined" style="font-size:36px">cloud_upload</span>
+          <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Drag &amp; drop files here, or click to browse</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Images, documents, archives, code — anything the agent should work with.</p>
+          <input id="upload-input" type="file" multiple hidden>
+        </div>
+        <p id="upload-status" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        <div id="files-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Embedded session transcript viewer -->
+  <div id="session-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="session-modal-title">
+    <div class="w-full max-w-4xl max-h-[88vh] flex flex-col rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest shadow-2xl overflow-hidden">
+      <div class="flex items-start justify-between gap-gutter-md px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="min-w-0">
+          <h3 id="session-modal-title" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Session</h3>
+          <p id="session-modal-sub" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate"></p>
+        </div>
+        <button id="session-modal-close" type="button" aria-label="Close" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-success">✕</button>
+      </div>
+      <div id="session-modal-body" class="p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md"></div>
+    </div>
+  </div>
+
+  <script>function renderSwarmDiagram(container, data) {
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  var nodes = (data && data.nodes) ? data.nodes.slice() : [];
+  var me = (data && data.me) ? String(data.me) : '';
+  var W = 1000;
+  var H = 560;
+  var cx = 500;
+  var cy = 280;
+  var radius = 190;
+  var cardW = 190;
+  var cardH = 92;
+
+  if (!nodes.length) {
+    container.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Swarm diagram: no nodes registered">' +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>' +
+      '<text x="' + cx + '" y="' + cy + '" text-anchor="middle" dominant-baseline="middle" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="20">no nodes registered</text>' +
+      '</svg>';
+    return;
+  }
+
+  // Identify master and others
+  var masterIndex = -1;
+  for (var i = 0; i < nodes.length; i++) {
+    if (nodes[i].is_master || nodes[i].role === 'master') {
+      masterIndex = i;
+      break;
+    }
+  }
+  if (masterIndex === -1) masterIndex = 0;
+
+  var master = nodes[masterIndex];
+  var others = [];
+  for (var j = 0; j < nodes.length; j++) {
+    if (j !== masterIndex) others.push(nodes[j]);
+  }
+
+  // Compute positions
+  var positions = [];
+  // positions indexed by original node index
+  for (var k = 0; k < nodes.length; k++) {
+    positions.push({ x: 0, y: 0 });
+  }
+  positions[masterIndex] = { x: cx, y: cy };
+
+  var n = others.length;
+  for (var m = 0; m < n; m++) {
+    var angle = -Math.PI / 2 + (m * 2 * Math.PI / n);
+    var ox = cx + radius * Math.cos(angle);
+    var oy = cy + radius * Math.sin(angle);
+    // find original index of others[m]
+    var origIdx = nodes.indexOf(others[m]);
+    positions[origIdx] = { x: ox, y: oy };
+  }
+
+  function nodeStatusColor(node) {
+    if (node.online) return '#22C55E'; // green
+    if (node.role === 'master' || node.is_master) return '#F59E0B'; // amber
+    return '#EF4444'; // red
+  }
+
+  function nodeStroke(node) {
+    if (node.role === 'master' || node.is_master) return '#3B82F6';
+    return '#3F3F46';
+  }
+
+  var svg = [];
+  svg.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Swarm topology diagram showing master and worker nodes">');
+  svg.push('<defs>');
+  svg.push('<filter id="swarm-card-shadow" x="-5%" y="-10%" width="110%" height="130%">');
+  svg.push('<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.35"/>');
+  svg.push('</filter>');
+  svg.push('</defs>');
+  svg.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>');
+
+  // Title
+  svg.push('<text x="' + cx + '" y="32" text-anchor="middle" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" letter-spacing="1">SWARM TOPOLOGY</text>');
+
+  // Edges: faint mesh edges between non-master nodes
+  for (var a = 0; a < others.length; a++) {
+    for (var b = a + 1; b < others.length; b++) {
+      var ia = nodes.indexOf(others[a]);
+      var ib = nodes.indexOf(others[b]);
+      var pa = positions[ia];
+      var pb = positions[ib];
+      svg.push('<line x1="' + pa.x.toFixed(1) + '" y1="' + pa.y.toFixed(1) + '" x2="' + pb.x.toFixed(1) + '" y2="' + pb.y.toFixed(1) + '" stroke="#52525B" stroke-width="1" stroke-dasharray="4 4" opacity="0.45"/>');
+    }
+  }
+
+  // Edges: master to others (solid)
+  var masterPos = positions[masterIndex];
+  for (var c = 0; c < others.length; c++) {
+    var ic = nodes.indexOf(others[c]);
+    var pc = positions[ic];
+    svg.push('<line x1="' + masterPos.x.toFixed(1) + '" y1="' + masterPos.y.toFixed(1) + '" x2="' + pc.x.toFixed(1) + '" y2="' + pc.y.toFixed(1) + '" stroke="#71717A" stroke-width="1.5" opacity="0.8"/>');
+  }
+
+  // Draw nodes
+  for (var d = 0; d < nodes.length; d++) {
+    var node = nodes[d];
+    var pos = positions[d];
+    var x = pos.x - cardW / 2;
+    var y = pos.y - cardH / 2;
+    var isMaster = (node.role === 'master' || node.is_master);
+    var isMe = (me && node.name === me);
+    var stroke = nodeStroke(node);
+    var strokeW = isMaster ? 2.5 : 1.5;
+    var statusColor = nodeStatusColor(node);
+    var name = esc(node.name || 'unknown');
+    var wg = esc(node.wg_ip ? ('mesh ' + node.wg_ip) : 'mesh -');
+    var host = esc(node.host || '-');
+    var ssh = esc(node.host ? ('ssh root@' + node.host) : 'ssh -');
+    var version = node.version ? esc(node.version) : '';
+
+    svg.push('<g filter="url(#swarm-card-shadow)">');
+    svg.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" rx="10" ry="10" width="' + cardW + '" height="' + cardH + '" fill="#1B1B1F" stroke="' + stroke + '" stroke-width="' + strokeW + '"/>');
+    svg.push('</g>');
+
+    // Status dot
+    var dotX = x + 14;
+    var dotY = y + 18;
+    svg.push('<circle cx="' + dotX.toFixed(1) + '" cy="' + dotY.toFixed(1) + '" r="5" fill="' + statusColor + '"/>');
+
+    // Name
+    svg.push('<text x="' + (x + 26).toFixed(1) + '" y="' + (y + 22).toFixed(1) + '" fill="#F4F4F5" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">' + name + '</text>');
+
+    // Master label
+    if (isMaster) {
+      var label = 'MASTER';
+      var labelX = x + cardW - 10;
+      svg.push('<text x="' + labelX.toFixed(1) + '" y="' + (y + 22).toFixed(1) + '" text-anchor="end" fill="#60A5FA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" letter-spacing="0.5">' + label + '</text>');
+    }
+
+    // "you" marker
+    if (isMe) {
+      var youX = x + cardW - 10;
+      var youY = y + cardH - 10;
+      svg.push('<text x="' + youX.toFixed(1) + '" y="' + youY.toFixed(1) + '" text-anchor="end" fill="#A78BFA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10" font-weight="600">you</text>');
+    }
+
+    // Details
+    var detailX = x + 14;
+    var line1Y = y + 42;
+    var line2Y = y + 58;
+    var line3Y = y + 74;
+    svg.push('<text x="' + detailX.toFixed(1) + '" y="' + line1Y.toFixed(1) + '" fill="#D4D4D8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">' + wg + '</text>');
+    svg.push('<text x="' + detailX.toFixed(1) + '" y="' + line2Y.toFixed(1) + '" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">' + host + '</text>');
+    svg.push('<text x="' + detailX.toFixed(1) + '" y="' + line3Y.toFixed(1) + '" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">' + ssh + '</text>');
+
+    // Version (small, bottom-left if present and not colliding with "you")
+    if (version) {
+      var vX = x + 14;
+      var vY = y + cardH - 10;
+      // if "you" is present, shift version up a bit to avoid overlap area (version is left aligned anyway)
+      if (isMe) {
+        // keep it but it's on left side; "you" is right side, no collision
+      }
+      svg.push('<text x="' + vX.toFixed(1) + '" y="' + vY.toFixed(1) + '" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9">v' + version + '</text>');
+    }
+  }
+
+  // Legend
+  var legendY = H - 18;
+  svg.push('<circle cx="30" cy="' + (legendY - 4) + '" r="4" fill="#22C55E"/>');
+  svg.push('<text x="40" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">online</text>');
+  svg.push('<circle cx="95" cy="' + (legendY - 4) + '" r="4" fill="#EF4444"/>');
+  svg.push('<text x="105" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">offline</text>');
+  svg.push('<circle cx="165" cy="' + (legendY - 4) + '" r="4" fill="#F59E0B"/>');
+  svg.push('<text x="175" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">master offline</text>');
+  svg.push('<line x1="270" y1="' + (legendY - 4) + '" x2="295" y2="' + (legendY - 4) + '" stroke="#71717A" stroke-width="1.5"/>');
+  svg.push('<text x="302" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">master link</text>');
+  svg.push('<line x1="380" y1="' + (legendY - 4) + '" x2="405" y2="' + (legendY - 4) + '" stroke="#52525B" stroke-width="1" stroke-dasharray="4 4"/>');
+  svg.push('<text x="412" y="' + legendY + '" fill="#A1A1AA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="10">mesh peer link</text>');
+
+  svg.push('</svg>');
+  container.innerHTML = svg.join('');
+}
+
+if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
+  (function () {
+    var container = null;
+    if (typeof document !== 'undefined') {
+      container = document.getElementById('swarm-diagram-demo');
+    }
+    if (!container) return;
+    var sample = {
+      me: 'vultr',
+      master: { master: 'vultr', term: 1, ttl: 300 },
+      lease_valid: true,
+      nodes: [
+        { name: 'vultr', role: 'master', host: '65.20.95.105', port: 49374, wg_ip: '10.77.0.1', online: true, is_master: true, version: '2.4.1' },
+        { name: 'rafy-a1', role: 'servant', host: '65.20.66.169', port: 4096, wg_ip: '10.77.0.2', online: false, is_master: false, version: '' },
+        { name: 'rafy-a2', role: 'servant', host: '65.20.66.170', port: 4097, wg_ip: '10.77.0.3', online: true, is_master: false, version: '2.4.1' },
+        { name: 'rafy-a3', role: 'servant', host: '65.20.66.171', port: 4098, wg_ip: '10.77.0.4', online: true, is_master: false, version: '2.4.0' }
+      ]
+    };
+    renderSwarmDiagram(container, sample);
+  })();
+}
+</script>
+  <script>function renderChat(container, messages, opts) {
+  opts = opts || {};
+  var me = opts.me || "";
+  var showTraces = !!opts.show_traces;
+
+  var PALETTE = [
+    "#5cc8ff", "#7ee787", "#d2a8ff", "#ffa657", "#ff7b72",
+    "#79c0ff", "#a5d6ff", "#f2cc60", "#56d364", "#c297ff"
+  ];
+  var RAFY_COLOR = "#ff6bb5";
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function hashName(name) {
+    var str = String(name || "");
+    var h = 0;
+    for (var i = 0; i < str.length; i++) {
+      h = ((h << 5) - h) + str.charCodeAt(i);
+      h |= 0;
+    }
+    return Math.abs(h);
+  }
+
+  function colorFor(name) {
+    if (name === "Rafy") return RAFY_COLOR;
+    return PALETTE[hashName(name) % PALETTE.length];
+  }
+
+  function pad2(n) {
+    n = String(n);
+    return n.length < 2 ? "0" + n : n;
+  }
+
+  function formatTime(ts) {
+    var d = new Date(ts);
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  function formatDay(ts) {
+    var d = new Date(ts);
+    var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return days[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+  }
+
+  function dayKey(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+  }
+
+  function humanSize(bytes) {
+    var n = Number(bytes) || 0;
+    if (n < 1024) return n + " B";
+    var units = ["KB", "MB", "GB", "TB"];
+    var u = -1;
+    var v = n;
+    while (v >= 1024 && u < units.length - 1) {
+      v = v / 1024;
+      u++;
+    }
+    var fixed = v >= 10 ? v.toFixed(1) : v.toFixed(2);
+    return fixed.replace(/\.?0+$/, "") + " " + units[u];
+  }
+
+  function isNearBottom(el) {
+    return (el.scrollHeight - el.scrollTop - el.clientHeight) < 40;
+  }
+
+  function makeTextNode(text) {
+    return document.createTextNode(text);
+  }
+
+  function appendHighlightedText(parent, text) {
+    var s = String(text == null ? "" : text);
+    // Split on @tokens (letters, numbers, dash, underscore)
+    var re = /(@[A-Za-z0-9_-]+)/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) {
+        parent.appendChild(makeTextNode(s.slice(last, m.index)));
+      }
+      var token = m[1];
+      var name = token.slice(1);
+      var span = document.createElement("span");
+      span.textContent = token;
+      span.style.padding = "0 2px";
+      span.style.borderRadius = "3px";
+      if (name === me) {
+        span.style.background = "rgba(255, 230, 120, 0.25)";
+        span.style.color = "#ffe680";
+        span.style.fontWeight = "600";
+      } else {
+        span.style.background = "rgba(120, 160, 255, 0.15)";
+        span.style.color = "#a5c8ff";
+      }
+      parent.appendChild(span);
+      last = re.lastIndex;
+    }
+    if (last < s.length) {
+      parent.appendChild(makeTextNode(s.slice(last)));
+    }
+  }
+
+  function renderAttachments(parent, files) {
+    if (!files || !files.length) return;
+    var wrap = document.createElement("span");
+    wrap.style.marginLeft = "8px";
+    wrap.style.display = "inline-flex";
+    wrap.style.gap = "6px";
+    wrap.style.flexWrap = "wrap";
+    wrap.style.verticalAlign = "middle";
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i] || {};
+      var chip = document.createElement("a");
+      chip.href = f.url || "#";
+      chip.target = "_blank";
+      chip.rel = "noopener noreferrer";
+      chip.style.display = "inline-flex";
+      chip.style.alignItems = "center";
+      chip.style.gap = "6px";
+      chip.style.padding = "1px 6px";
+      chip.style.border = "1px solid #444";
+      chip.style.borderRadius = "4px";
+      chip.style.background = "#1a1f26";
+      chip.style.color = "#c9d1d9";
+      chip.style.textDecoration = "none";
+      chip.style.fontSize = "12px";
+      chip.style.lineHeight = "1.6";
+
+      var nameSpan = document.createElement("span");
+      nameSpan.textContent = f.name || "file";
+      nameSpan.style.fontWeight = "600";
+      chip.appendChild(nameSpan);
+
+      var sizeSpan = document.createElement("span");
+      sizeSpan.textContent = "(" + humanSize(f.size) + ")";
+      sizeSpan.style.color = "#8b949e";
+      sizeSpan.style.fontSize = "11px";
+      chip.appendChild(sizeSpan);
+
+      wrap.appendChild(chip);
+    }
+    parent.appendChild(wrap);
+  }
+
+  function makeLineBase() {
+    var line = document.createElement("div");
+    line.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
+    line.style.fontSize = "13px";
+    line.style.lineHeight = "1.6";
+    line.style.padding = "2px 6px";
+    line.style.whiteSpace = "pre-wrap";
+    line.style.wordBreak = "break-word";
+    return line;
+  }
+
+  function renderTimestamp(line, ts) {
+    var t = document.createElement("span");
+    t.textContent = "[" + formatTime(ts) + "] ";
+    t.style.color = "#7d8590";
+    line.appendChild(t);
+  }
+
+  function renderNick(line, name) {
+    var open = document.createElement("span");
+    open.textContent = "<";
+    open.style.color = "#8b949e";
+    line.appendChild(open);
+
+    var nick = document.createElement("span");
+    nick.textContent = name || "unknown";
+    nick.style.color = colorFor(name);
+    nick.style.fontWeight = "700";
+    line.appendChild(nick);
+
+    var close = document.createElement("span");
+    close.textContent = "> ";
+    close.style.color = "#8b949e";
+    line.appendChild(close);
+  }
+
+  function renderNormalMessage(msg, traceChildren) {
+    var line = makeLineBase();
+    line.dataset.msgId = msg.id || "";
+    renderTimestamp(line, msg.ts);
+    renderNick(line, msg.from);
+
+    var textWrap = document.createElement("span");
+    appendHighlightedText(textWrap, msg.text || "");
+    line.appendChild(textWrap);
+
+    renderAttachments(line, msg.files);
+
+    var frag = document.createDocumentFragment();
+    frag.appendChild(line);
+
+    if (traceChildren && traceChildren.length > 0) {
+      var toggle = document.createElement("div");
+      toggle.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
+      toggle.style.fontSize = "12px";
+      toggle.style.padding = "2px 6px 2px 28px";
+      toggle.style.color = "#8b949e";
+      toggle.style.cursor = "pointer";
+      toggle.style.userSelect = "none";
+
+      var arrow = document.createElement("span");
+      arrow.textContent = showTraces ? "▾ " : "▸ ";
+      toggle.appendChild(arrow);
+
+      var label = document.createElement("span");
+      label.textContent = traceChildren.length + (traceChildren.length === 1 ? " trace" : " traces");
+      toggle.appendChild(label);
+
+      var tracesBox = document.createElement("div");
+      tracesBox.style.display = showTraces ? "block" : "none";
+      tracesBox.style.marginLeft = "28px";
+      tracesBox.style.borderLeft = "2px solid #2d333b";
+      tracesBox.style.paddingLeft = "8px";
+
+      for (var i = 0; i < traceChildren.length; i++) {
+        tracesBox.appendChild(renderTraceLine(traceChildren[i]));
+      }
+
+      toggle.addEventListener("click", function () {
+        var open = tracesBox.style.display !== "none";
+        tracesBox.style.display = open ? "none" : "block";
+        arrow.textContent = open ? "▸ " : "▾ ";
+      });
+
+      frag.appendChild(toggle);
+      frag.appendChild(tracesBox);
+    }
+
+    return frag;
+  }
+
+  function renderTraceLine(msg) {
+    var line = makeLineBase();
+    line.dataset.msgId = msg.id || "";
+    line.style.color = "#8b949e";
+    line.style.fontSize = "12px";
+    renderTimestamp(line, msg.ts);
+    var prefix = document.createElement("span");
+    prefix.textContent = "· ";
+    prefix.style.color = "#6e7681";
+    line.appendChild(prefix);
+    var nick = document.createElement("span");
+    nick.textContent = (msg.from || "trace") + ": ";
+    nick.style.color = "#9aa4af";
+    line.appendChild(nick);
+    var text = document.createElement("span");
+    text.textContent = msg.text || "";
+    line.appendChild(text);
+    return line;
+  }
+
+  function renderSystemMessage(msg) {
+    var line = makeLineBase();
+    line.dataset.msgId = msg.id || "";
+    line.style.color = "#8b949e";
+    line.style.fontStyle = "italic";
+    renderTimestamp(line, msg.ts);
+    var star = document.createElement("span");
+    star.textContent = "* ";
+    star.style.color = "#6e7681";
+    line.appendChild(star);
+    var text = document.createElement("span");
+    text.textContent = msg.text || (msg.from ? (msg.from + " joined") : "system");
+    line.appendChild(text);
+    return line;
+  }
+
+  function renderErrorMessage(msg) {
+    var line = makeLineBase();
+    line.dataset.msgId = msg.id || "";
+    line.style.color = "#ff7b72";
+    line.style.background = "rgba(255, 123, 114, 0.08)";
+    renderTimestamp(line, msg.ts);
+    var warn = document.createElement("span");
+    warn.textContent = "[!] ";
+    warn.style.fontWeight = "700";
+    line.appendChild(warn);
+    renderNick(line, msg.from || "system");
+    var text = document.createElement("span");
+    text.textContent = msg.text || "";
+    line.appendChild(text);
+    renderAttachments(line, msg.files);
+    return line;
+  }
+
+  function renderApprovalMessage(msg) {
+    var line = makeLineBase();
+    line.dataset.msgId = msg.id || "";
+    line.style.background = "rgba(210, 168, 255, 0.08)";
+    line.style.borderLeft = "3px solid #d2a8ff";
+    line.style.paddingLeft = "8px";
+    renderTimestamp(line, msg.ts);
+    renderNick(line, msg.from || "system");
+
+    var text = document.createElement("span");
+    text.textContent = msg.text || "";
+    line.appendChild(text);
+
+    var actions = document.createElement("span");
+    actions.style.marginLeft = "10px";
+    actions.style.display = "inline-flex";
+    actions.style.gap = "6px";
+    actions.style.flexWrap = "wrap";
+    actions.style.verticalAlign = "middle";
+
+    if (msg.status === "decided") {
+      var decided = document.createElement("span");
+      decided.style.color = "#7ee787";
+      decided.style.fontWeight = "600";
+      var chosenLabel = msg.choice || "decided";
+      if (msg.options && msg.options.length) {
+        for (var i = 0; i < msg.options.length; i++) {
+          if (msg.options[i] && msg.options[i].id === msg.choice) {
+            chosenLabel = msg.options[i].label || msg.choice;
+            break;
+          }
+        }
+      }
+      decided.textContent = "[decided: " + chosenLabel + "]";
+      actions.appendChild(decided);
+    } else {
+      var options = msg.options || [];
+      for (var j = 0; j < options.length; j++) {
+        var opt = options[j] || {};
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = opt.label || opt.id || "Option";
+        btn.setAttribute("data-approval", msg.approval_id || "");
+        btn.setAttribute("data-choice", opt.id || "");
+        btn.style.fontFamily = "inherit";
+        btn.style.fontSize = "12px";
+        btn.style.padding = "2px 8px";
+        btn.style.borderRadius = "4px";
+        btn.style.border = "1px solid #6e7681";
+        btn.style.background = "#21262d";
+        btn.style.color = "#c9d1d9";
+        btn.style.cursor = "pointer";
+        actions.appendChild(btn);
+      }
+    }
+
+    line.appendChild(actions);
+    return line;
+  }
+
+  // Prepare container
+  var shouldStick = isNearBottom(container);
+  // If container is empty/new, stick to bottom
+  if (container.scrollHeight <= container.clientHeight + 1) {
+    shouldStick = true;
+  }
+
+  container.innerHTML = "";
+  container.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
+  container.style.background = "#0d1117";
+  container.style.color = "#c9d1d9";
+  container.style.padding = "8px 0";
+  container.style.overflowY = "auto";
+
+  // Index trace messages by trace_of
+  var tracesByParent = {};
+  var topLevel = [];
+  for (var i = 0; i < (messages || []).length; i++) {
+    var m = messages[i] || {};
+    if (m.kind === "trace" && m.trace_of) {
+      if (!tracesByParent[m.trace_of]) tracesByParent[m.trace_of] = [];
+      tracesByParent[m.trace_of].push(m);
+    } else {
+      topLevel.push(m);
+    }
+  }
+
+  var lastDay = null;
+  for (var k = 0; k < topLevel.length; k++) {
+    var msg = topLevel[k];
+    var dk = dayKey(msg.ts);
+    if (dk !== lastDay) {
+      lastDay = dk;
+      var sep = document.createElement("div");
+      sep.style.fontFamily = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace";
+      sep.style.fontSize = "12px";
+      sep.style.color = "#8b949e";
+      sep.style.textAlign = "center";
+      sep.style.margin = "10px 8px";
+      sep.style.padding = "4px 0";
+      sep.style.borderTop = "1px solid #30363d";
+      sep.style.borderBottom = "1px solid #30363d";
+      sep.textContent = "— " + formatDay(msg.ts) + " —";
+      container.appendChild(sep);
+    }
+
+    var node;
+    if (msg.kind === "system") {
+      node = renderSystemMessage(msg);
+    } else if (msg.kind === "error") {
+      node = renderErrorMessage(msg);
+    } else if (msg.kind === "approval") {
+      node = renderApprovalMessage(msg);
+    } else if (msg.kind === "trace") {
+      // Trace without a valid parent in top-level context; render dimly.
+      node = renderTraceLine(msg);
+    } else {
+      var children = tracesByParent[msg.id] || [];
+      node = renderNormalMessage(msg, children);
+    }
+
+    container.appendChild(node);
+  }
+
+  // Render orphan traces (trace_of points to missing parent) at end, grouped minimally
+  // Collect ids that were rendered as children
+  var renderedTraceIds = {};
+  for (var p in tracesByParent) {
+    if (Object.prototype.hasOwnProperty.call(tracesByParent, p)) {
+      // only mark as rendered if parent exists in topLevel
+      var parentExists = false;
+      for (var t = 0; t < topLevel.length; t++) {
+        if (topLevel[t].id === p) { parentExists = true; break; }
+      }
+      if (parentExists) {
+        var arr = tracesByParent[p];
+        for (var r = 0; r < arr.length; r++) {
+          renderedTraceIds[arr[r].id] = true;
+        }
+      }
+    }
+  }
+  // Any trace messages not rendered (orphan parents) - show as plain trace lines
+  for (var q = 0; q < (messages || []).length; q++) {
+    var mm = messages[q] || {};
+    if (mm.kind === "trace" && !renderedTraceIds[mm.id]) {
+      // Check if its parent was in topLevel; if so it was rendered. If not, render orphan.
+      var parentInTop = false;
+      for (var tt = 0; tt < topLevel.length; tt++) {
+        if (topLevel[tt].id === mm.trace_of) { parentInTop = true; break; }
+      }
+      if (!parentInTop) {
+        container.appendChild(renderTraceLine(mm));
+      }
+    }
+  }
+
+  if (shouldStick) {
+    container.scrollTop = container.scrollHeight;
+  }
+}
+</script>
+  <script>
+    (function () {
+      function fmtK(n) { return n >= 1000000 ? (n/1000000).toFixed(1) + 'M' : n >= 1000 ? (n/1000).toFixed(1) + 'k' : String(n); }
+      function fmtDur(s) { if (s < 60) return s.toFixed(1) + 's'; if (s < 3600) return Math.floor(s/60) + 'm ' + Math.floor(s%60) + 's'; return (s/3600).toFixed(1) + 'h'; }
+      function fmtInt(n) { return n.toLocaleString('en-US'); }
+
+      function renderNodes(nodes) {
+        var grid = document.getElementById('nodes-grid');
+        grid.innerHTML = '';
+        var online = 0;
+        nodes.forEach(function (n) {
+          var on = n.online === true;
+          if (on) online++;
+          var dot = on ? 'bg-success' : (n.status === 'suspended' ? 'bg-warning' : 'bg-light-error dark:bg-dark-error');
+          var statusText = on ? ('online · v' + (n.version || '?')) : (n.note || n.status || 'offline');
+          var card = document.createElement('article');
+          card.className = 'rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm';
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-gutter-sm">' +
+              '<span class="inline-flex items-center gap-gutter-xs"><span class="w-2 h-2 rounded-full ' + dot + '"></span>' +
+              '<h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">' + n.label + '</h3></span>' +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + n.plan + '</span>' +
+            '</div>' +
+            '<p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + n.ip + '</p>' +
+            '<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + statusText + '</p>';
+          grid.appendChild(card);
+        });
+        document.getElementById('nodes-count').textContent = nodes.length + ' nodes';
+        document.getElementById('nodes-online-label').textContent = online + '/' + nodes.length + ' swarm nodes online';
+      }
+
+      function renderChart(buckets) {
+        var c = document.getElementById('llm-cost-bars');
+        c.innerHTML = '';
+        var max = Math.max.apply(null, buckets.concat([1]));
+        buckets.forEach(function (v) {
+          var h = Math.max(3, Math.round(100 * v / max));
+          var bar = document.createElement('div');
+          bar.className = 'flex-1 h-full flex flex-col justify-end';
+          bar.title = fmtInt(v) + ' tokens';
+          bar.innerHTML =
+            '<div style="height:' + h + '%" class="w-full flex flex-col gap-px rounded-t-sm overflow-hidden">' +
+              '<div style="height:20%" class="w-full bg-light-tertiary dark:bg-dark-tertiary"></div>' +
+              '<div style="height:22%" class="w-full bg-light-secondary dark:bg-dark-secondary"></div>' +
+              '<div style="height:24%" class="w-full bg-light-surface-variant dark:bg-dark-on-surface"></div>' +
+              '<div style="height:34%" class="w-full bg-light-primary dark:bg-dark-primary"></div>' +
+            '</div>';
+          c.appendChild(bar);
+        });
+        document.getElementById('y-max').textContent = fmtK(max);
+        document.getElementById('y-mid').textContent = fmtK(Math.round(max / 2));
+        document.getElementById('tt-peak').textContent = fmtInt(max);
+        var tot = buckets.reduce(function (a, b) { return a + b; }, 0);
+        document.getElementById('chart-total').textContent = fmtK(tot);
+      }
+
+      var lastRuns = [];
+      function renderRuns(runs, total) {
+        lastRuns = runs;
+        var tbody = document.getElementById('agent-runs-tbody');
+        tbody.innerHTML = '';
+        document.getElementById('runs-count').textContent = fmtInt(total) + ' runs';
+        runs.forEach(function (r) {
+          var statusDot = r.status === 'Succeeded' ? 'bg-success' : (r.status === 'Failed' ? 'bg-light-error dark:bg-dark-error' : 'bg-warning');
+          var approvalHtml = r.approval === 'Auto'
+            ? '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Auto</span>'
+            : '<button type="button" data-goto-chat class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Open chat</button>';
+          var latPct = Math.min(100, Math.round(100 * r.latency_s / 600));
+          var tr = document.createElement('tr');
+          tr.setAttribute('data-search', (r.id + ' ' + r.agent + ' ' + r.status + ' ' + r.model).toLowerCase());
+          tr.setAttribute('data-run-id', r.id);
+          tr.className = 'hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change';
+          tr.innerHTML =
+            '<td class="px-gutter-lg py-gutter-sm"><input type="checkbox" aria-label="Select ' + r.id + '" class="rounded-sm border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary"></td>' +
+            '<td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + r.id + '</span></td>' +
+            '<td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary" aria-hidden="true">auto_awesome</span><span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">' + r.agent + '<span class="text-light-on-surface-variant dark:text-dark-on-surface-variant"> · ' + r.model + '</span></span></span></td>' +
+            '<td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs"><span class="w-1.5 h-1.5 rounded-full ' + statusDot + '" aria-hidden="true"></span><span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">' + r.status + '</span></span></td>' +
+            '<td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary" aria-hidden="true">equalizer</span><span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">' + r.tools + '</span></span></td>' +
+            '<td class="px-gutter-md py-gutter-md"><div class="flex items-center gap-gutter-sm"><div class="w-12 h-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden"><div style="width:' + latPct + '%" class="h-full bg-light-primary dark:bg-dark-primary rounded-full"></div></div><span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + fmtDur(r.latency_s) + '</span></div></td>' +
+            '<td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">' + fmtK(r.tokens) + '</span></td>' +
+            '<td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">$' + r.cost.toFixed(3) + '</span></td>' +
+            '<td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + r.started + '</span></td>' +
+            '<td class="px-gutter-lg py-gutter-sm text-right">' + approvalHtml + '</td>';
+          tbody.appendChild(tr);
+        });
+      }
+
+      function applyFilter() {
+        var q = exerciseSearch.value.trim().toLowerCase();
+        document.querySelectorAll('#agent-runs-tbody tr').forEach(function (tr) {
+          tr.hidden = !!q && (tr.getAttribute('data-search') || '').indexOf(q) === -1;
+        });
+      }
+      var exerciseSearch = document.getElementById('feed-search');
+      if (exerciseSearch) exerciseSearch.addEventListener('input', applyFilter);
+
+      var live = true;
+      document.getElementById('disconnect-btn').addEventListener('click', function () {
+        live = !live;
+        this.querySelector('.font-label').textContent = live ? 'Disconnect' : 'Resume';
+        document.getElementById('live-label').textContent = live ? 'Active' : 'Paused';
+        document.getElementById('live-dot').className = 'w-1.5 h-1.5 rounded-full ' + (live ? 'bg-success' : 'bg-warning');
+        if (live) refresh();
+      });
+      document.getElementById('new-alert-btn').addEventListener('click', function () {
+        var title = window.prompt('Alert title'); if (!title) return;
+        var body = window.prompt('Details') || '';
+        fetch('/api/approvals', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: 'Rafy', title: title, body: body, options: [{ id: 'ack', label: 'Acknowledge' }] }) })
+          .then(function () { loadChatApprovals(); });
+      });
+      document.getElementById('filter-btn').addEventListener('click', function () {
+        document.getElementById('feed-search').focus();
+      });
+      document.getElementById('export-btn').addEventListener('click', function () {
+        var chosen = Array.prototype.slice.call(document.querySelectorAll('#agent-runs-tbody tr'))
+          .filter(function (tr) { var cb = tr.querySelector('input[type=checkbox]'); return cb && cb.checked; })
+          .map(function (tr) { return tr.getAttribute('data-run-id'); });
+        var data = chosen.length ? lastRuns.filter(function (r) { return chosen.indexOf(r.id) >= 0; }) : lastRuns;
+        var head = ['id', 'agent', 'model', 'status', 'tools', 'latency_s', 'tokens', 'cost', 'started'];
+        var csv = [head.join(',')].concat(data.map(function (r) {
+          return head.map(function (k) { return JSON.stringify(r[k] == null ? '' : r[k]); }).join(',');
+        })).join('\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = 'agent-runs.csv'; a.click();
+      });
+      (function () {
+        var all = document.querySelector('#view-runs thead input[type=checkbox]');
+        if (!all) return;
+        all.addEventListener('change', function () {
+          document.querySelectorAll('#agent-runs-tbody input[type=checkbox]').forEach(function (cb) { cb.checked = all.checked; });
+        });
+      })();
+      document.getElementById('agent-runs-tbody').addEventListener('click', function (ev) {
+        if (!ev.target.closest('button[data-goto-chat]')) return;
+        document.querySelector('#side-nav button[data-view="chat"]').click();
+      });
+
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function mediaSrc(u) { return String(u || '').replace(/^\/root\/swarm-dashboard\/media\//, '/media/'); }
+      function timeOf(ts) { return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+      function card(html) {
+        var d = document.createElement('article');
+        d.className = 'rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg';
+        d.innerHTML = html; return d;
+      }
+
+      function renderTraces(traces) {
+        var box = document.getElementById('traces-list'); box.innerHTML = '';
+        (traces || []).forEach(function (t) {
+          box.appendChild(card(
+            '<span class="inline-flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary">bolt</span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(t.time) + ' · ' + esc(t.session) + '</span>' +
+            '<span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">' + esc(t.agent) + ' → ' + esc(t.event) + '</span></span>'));
+        });
+        if (!traces || !traces.length) box.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No tool calls yet.</p>'));
+      }
+
+      function renderErrors(errors) {
+        var box = document.getElementById('errors-list'); box.innerHTML = '';
+        (errors || []).forEach(function (e) {
+          box.appendChild(card(
+            '<span class="inline-flex items-center gap-gutter-sm"><span class="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error"></span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(e.id) + ' · ' + esc(e.started) + ' · ' + esc(e.outcome) + '</span>' +
+            '<span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">' + esc(e.agent) + ' · ' + esc(e.model) + '</span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + fmtK(e.tokens) + ' tokens</span></span>'));
+        });
+        if (!errors || !errors.length) box.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No failed sessions.</p>'));
+      }
+
+      function renderEvals(evals) {
+        var box = document.getElementById('evals-list'); box.innerHTML = '';
+        (evals || []).forEach(function (e) {
+          var pct = e.total ? (100 * e.succeeded / e.total) : 0;
+          box.appendChild(card(
+            '<span class="inline-flex items-center gap-gutter-sm flex-wrap"><span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface font-medium">' + esc(e.agent) + '</span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(e.model) + '</span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + e.total + ' runs · ' + pct.toFixed(1) + '% ok · ' + e.failed + ' failed · ' + fmtK(e.tokens) + ' tokens</span></span>'));
+        });
+      }
+
+      function renderCost(d) {
+        var acc = document.getElementById('cost-account'); acc.innerHTML = '';
+        [['Vultr balance', d.account.balance == null ? '—' : '$' + d.account.balance],
+         ['Pending charges', d.account.pending == null ? '—' : '$' + d.account.pending],
+         ['Fleet rate', '$' + d.nodes.reduce(function (a, n) { return a + (n.hourly || 0); }, 0).toFixed(3) + '/hr']].forEach(function (kv) {
+          acc.appendChild(card('<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + kv[0] + '</p><p class="font-display text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">' + kv[1] + '</p>'));
+        });
+        var box = document.getElementById('cost-list'); box.innerHTML = '';
+        d.nodes.forEach(function (n) {
+          box.appendChild(card(
+            '<span class="inline-flex items-center gap-gutter-sm"><span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface font-medium">' + esc(n.label) + '</span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(n.plan) + '</span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">$' + (n.hourly || 0).toFixed(4) + '/hr</span></span>'));
+        });
+      }
+
+      function renderApprovals(items) {
+        var box = document.getElementById('approvals-list'); box.innerHTML = '';
+        var pending = 0;
+        (items || []).forEach(function (it) {
+          if (it.status === 'pending') pending++;
+          var html = '<div class="flex items-start justify-between gap-gutter-md"><div>' +
+            '<p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(timeOf(it.ts)) + ' · from ' + esc(it.from) + '</p>' +
+            '<h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mt-gutter-xs">' + esc(it.title) + '</h3>' +
+            '<p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface mt-gutter-xs">' + esc(it.body) + '</p></div></div>';
+          if (it.image_url) html += '<img src="' + esc(mediaSrc(it.image_url)) + '" alt="agent image" loading="lazy" decoding="async" class="mt-gutter-sm rounded-md max-w-full border border-light-outline-variant dark:border-dark-outline-variant">';
+          if (it.images && it.images.length) {
+            html += '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md mt-gutter-md">' + it.images.map(function (src, i) {
+              var opt = (it.options || [])[i];
+              var inner =
+                '<span class="block rounded-md overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high">' +
+                  '<img src="' + esc(mediaSrc(src)) + '" alt="design option ' + (i + 1) + '" loading="lazy" class="w-full h-44 object-cover object-top block">' +
+                  (opt ? '<span class="block px-gutter-sm py-gutter-sm text-center font-label text-label-lg text-light-on-surface dark:text-dark-on-surface border-t border-light-outline-variant dark:border-dark-outline-variant">' + esc(opt.label) + '</span>' : '') +
+                '</span>';
+              return opt && it.status === 'pending'
+                ? '<button type="button" data-appr="' + esc(it.id) + '" data-choice="' + esc(opt.id) + '" class="text-left hover:opacity-90 transition-opacity" title="Choose this design">' + inner + '</button>'
+                : '<div>' + inner + '</div>';
+            }).join('') + '</div>';
+          }
+          if (it.status === 'pending') {
+            html += '<div class="flex flex-wrap gap-gutter-sm mt-gutter-md">' + (it.options || []).map(function (o) {
+              return '<button type="button" data-appr="' + esc(it.id) + '" data-choice="' + esc(o.id) + '" class="inline-flex items-center px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-success">' +
+                '<span class="font-label text-label-lg">' + esc(o.label) + '</span></button>';
+            }).join('') + '</div>';
+          } else {
+            html += '<p class="font-body text-body-sm text-success mt-gutter-sm">Decided: ' + esc(it.choice) + '</p>';
+          }
+          box.appendChild(card(html));
+        });
+        if (!items || !items.length) box.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No approval requests yet. Agents post them here.</p>'));
+        var badge = document.getElementById('approval-badge');
+        badge.hidden = pending === 0; badge.textContent = pending;
+      }
+
+      function loadChatApprovals() {
+        fetch('/api/approvals', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(renderApprovals).catch(function () {});
+      }
+
+      document.getElementById('approvals-list').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-appr]'); if (!b) return;
+        fetch('/api/approvals/' + b.getAttribute('data-appr') + '/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choice: b.getAttribute('data-choice') }) })
+          .then(loadChatApprovals).catch(function () {});
+      });
+
+      var pendingChatFiles = [];
+      var chatNodes = [];
+      function renderWho(who) {
+        chatNodes = who || [];
+        var el = document.getElementById('chat-who'); if (!el) return;
+        el.innerHTML = '';
+        chatNodes.forEach(function (n) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.setAttribute('data-nick', '@' + n.name);
+          b.title = n.is_master ? 'master' : (n.role || 'servant');
+          b.className = 'mr-1 inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm ' + (n.online ? 'text-success' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+          b.textContent = '@' + n.name + (n.is_master ? '*' : '');
+          el.appendChild(b);
+        });
+        renderNodeTabs(chatNodes);
+      }
+      var activeNode = null;
+      function renderNodeTabs(who) {
+        var box = document.getElementById('chat-node-tabs'); if (!box) return;
+        box.innerHTML = '';
+        var all = document.createElement('button');
+        all.type = 'button'; all.textContent = 'All';
+        all.className = 'px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm ' + (activeNode === null
+          ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+        all.addEventListener('click', function () {
+          activeNode = null;
+          document.getElementById('chat-node-panel').hidden = true;
+          renderNodeTabs(chatNodes);
+        });
+        box.appendChild(all);
+        (who || []).forEach(function (n) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.textContent = n.name + (n.is_master ? '*' : '');
+          b.className = 'px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm ' + (activeNode === n.name
+            ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+            : (n.online ? 'text-success' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'));
+          b.addEventListener('click', function () { openNode(n.name); });
+          box.appendChild(b);
+        });
+      }
+      function openNode(name) {
+        activeNode = name;
+        renderNodeTabs(chatNodes);
+        document.getElementById('chat-node-panel').hidden = false;
+        document.getElementById('chat-node-title').textContent = name;
+        document.getElementById('chat-node-open').href = '/api/swarm/pair-go/' + encodeURIComponent(name);
+        var list = document.getElementById('chat-node-sessions');
+        list.innerHTML = '<p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">loading…</p>';
+        fetch('/api/swarm/sessions/' + encodeURIComponent(name), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.error) { list.innerHTML = '<p class="font-mono text-mono-sm text-light-error dark:text-dark-error">' + esc(d.error) + '</p>'; return; }
+            var arr = Array.isArray(d) ? d : (Array.isArray(d.data) ? d.data : ((d.data && d.data.sessions) || []));
+            list.innerHTML = '';
+            if (!arr.length) { list.innerHTML = '<p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">no sessions</p>'; return; }
+            arr.slice(0, 20).forEach(function (s) { list.appendChild(sessionRow(name, s)); });
+          }).catch(function () { list.innerHTML = '<p class="font-mono text-mono-sm text-light-error dark:text-dark-error">node unreachable</p>'; });
+      }
+      document.getElementById('chat-node-mention').addEventListener('click', function () {
+        if (!activeNode) return;
+        var input = document.getElementById('chat-input');
+        input.value = (input.value + ' @' + activeNode + ' ').replace(/\s+/g, ' ');
+        input.focus();
+      });
+      function renderWaiting(msgs) {
+        var el = document.getElementById('chat-waiting'); if (!el) return;
+        el.textContent = '';
+        for (var i = msgs.length - 1; i >= 0; i--) {
+          var m = msgs[i];
+          if (m.kind === 'agent') return;
+          if (m.kind === 'user') {
+            if ((m.mentions || []).length) el.textContent = 'waiting for ' + m.mentions.map(function (n) { return '@' + n; }).join(', ');
+            return;
+          }
+        }
+      }
+      function loadChat() {
+        fetch('/api/chat/messages?limit=300', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+          var log = document.getElementById('chat-log'); if (!log) return;
+          renderChat(log, d.messages || [], { me: d.me || '', show_traces: document.getElementById('chat-show-traces').checked });
+          renderWho(d.who || []);
+          renderWaiting(d.messages || []);
+        }).catch(function () {});
+      }
+      document.getElementById('chat-show-traces').addEventListener('change', loadChat);
+      document.getElementById('chat-attach').addEventListener('click', function () {
+        document.getElementById('chat-file').click();
+      });
+      document.getElementById('chat-file').addEventListener('change', function (ev) {
+        var files = ev.target.files; if (!files || !files.length) return;
+        var fd = new FormData();
+        for (var i = 0; i < files.length; i++) fd.append('file', files[i]);
+        fetch('/api/upload', { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d.files) return;
+            pendingChatFiles = pendingChatFiles.concat(d.files.map(function (f) {
+              return { name: f.original, stored: f.stored, size: f.size, url: '/files/' + encodeURIComponent(f.stored) };
+            }));
+            document.getElementById('chat-files-label').textContent = pendingChatFiles.map(function (f) { return f.name; }).join(', ');
+          });
+        ev.target.value = '';
+      });
+      function chatCandidates() {
+        var out = [{ name: 'all', label: '@all — every node' },
+                   { name: 'everyone', label: '@everyone — every node' },
+                   { name: 'master', label: '@master — current master' }];
+        chatNodes.forEach(function (n) {
+          out.push({ name: n.name, label: '@' + n.name + (n.is_master ? ' (master)' : '') + (n.online ? '' : ' (offline)') });
+        });
+        return out;
+      }
+      var suggestList = [], suggestIdx = 0;
+      function mentionToken(input) {
+        var pos = input.selectionStart == null ? input.value.length : input.selectionStart;
+        var m = input.value.slice(0, pos).match(/@([\w.-]*)$/);
+        return m ? { start: m.index, query: m[1] } : null;
+      }
+      function showSuggest() {
+        var input = document.getElementById('chat-input'), box = document.getElementById('chat-suggest');
+        var tok = mentionToken(input);
+        if (!tok) { box.hidden = true; return; }
+        var q = tok.query.toLowerCase();
+        suggestList = chatCandidates().filter(function (c) { return c.name.toLowerCase().indexOf(q) === 0; });
+        if (!suggestList.length) { box.hidden = true; return; }
+        suggestIdx = Math.min(suggestIdx, suggestList.length - 1);
+        box.innerHTML = '';
+        suggestList.forEach(function (c, i) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.setAttribute('data-suggest', c.name);
+          b.className = 'block w-full text-left px-gutter-sm py-gutter-xs font-mono text-mono-sm ' + (i === suggestIdx
+            ? 'bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-on-surface dark:text-dark-on-surface'
+            : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+          b.textContent = c.label;
+          box.appendChild(b);
+        });
+        box.hidden = false;
+      }
+      function insertMention(name) {
+        var input = document.getElementById('chat-input');
+        var tok = mentionToken(input); if (!tok) return;
+        var pos = input.selectionStart == null ? input.value.length : input.selectionStart;
+        input.value = input.value.slice(0, tok.start) + '@' + name + ' ' + input.value.slice(pos);
+        var np = tok.start + name.length + 2;
+        input.setSelectionRange(np, np); input.focus();
+        document.getElementById('chat-suggest').hidden = true;
+      }
+      document.getElementById('chat-input').addEventListener('input', function () { suggestIdx = 0; showSuggest(); });
+      document.getElementById('chat-input').addEventListener('keydown', function (ev) {
+        var box = document.getElementById('chat-suggest');
+        if (box.hidden || !suggestList.length) return;
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); suggestIdx = (suggestIdx + 1) % suggestList.length; showSuggest(); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); suggestIdx = (suggestIdx - 1 + suggestList.length) % suggestList.length; showSuggest(); }
+        else if (ev.key === 'Enter' || ev.key === 'Tab') { ev.preventDefault(); insertMention(suggestList[suggestIdx].name); }
+        else if (ev.key === 'Escape') { box.hidden = true; }
+      });
+      document.getElementById('chat-suggest').addEventListener('mousedown', function (ev) {
+        var b = ev.target.closest('button[data-suggest]'); if (!b) return;
+        ev.preventDefault(); insertMention(b.getAttribute('data-suggest'));
+      });
+      document.getElementById('chat-who').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-nick]'); if (!b) return;
+        var input = document.getElementById('chat-input');
+        input.value = (input.value + ' ' + b.getAttribute('data-nick') + ' ').replace(/\s+/g, ' ').replace(/^\s+/, '');
+        input.focus();
+      });
+      function chatSystem(text) {
+        var log = document.getElementById('chat-log');
+        var p = document.createElement('p');
+        p.className = 'font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        p.textContent = '[system] ' + text;
+        log.appendChild(p); log.scrollTop = log.scrollHeight;
+      }
+      function sendChat(text, files) {
+        fetch('/api/chat/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, files: files || [] }) })
+          .then(function () { loadChat(); }).catch(function () {});
+      }
+      function handleChatCommand(text) {
+        var m = text.match(/^\/(\w+)\s*(.*)$/); if (!m) return false;
+        var cmd = m[1].toLowerCase(), rest = m[2];
+        if (cmd === 'me' && rest) { sendChat('* Rafy ' + rest, []); }
+        else if (cmd === 'who') { chatSystem(chatNodes.map(function (n) { return '@' + n.name + (n.is_master ? ' (master)' : '') + (n.online ? '' : ' (offline)'); }).join(' · ')); }
+        else if (cmd === 'help') { chatSystem('commands: /me <text> · /who · /help · /clear — mentions: @node · @all · @everyone · @master'); }
+        else if (cmd === 'clear') { document.getElementById('chat-log').innerHTML = ''; }
+        else { chatSystem('unknown command /' + cmd + ' — try /help'); }
+        return true;
+      }
+
+      document.getElementById('chat-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var inp = document.getElementById('chat-input');
+        var text = inp.value.trim(); if (!text) return;
+        inp.value = '';
+        document.getElementById('chat-suggest').hidden = true;
+        if (handleChatCommand(text)) return;
+        var files = pendingChatFiles; pendingChatFiles = [];
+        document.getElementById('chat-files-label').textContent = '';
+        sendChat(text, files);
+      });
+      document.getElementById('chat-log').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-approval]'); if (!b) return;
+        fetch('/api/approvals/' + b.getAttribute('data-approval') + '/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choice: b.getAttribute('data-choice') }) })
+          .then(function () { loadChat(); loadChatApprovals(); }).catch(function () {});
+      });
+
+      function fmtBytes(n) { if (n < 1024) return n + ' B'; if (n < 1048576) return (n/1024).toFixed(1) + ' KB'; return (n/1048576).toFixed(1) + ' MB'; }
+      function loadFiles() {
+        fetch('/api/files', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (files) {
+          var box = document.getElementById('files-list'); box.innerHTML = '';
+          if (!files.length) { box.appendChild(card('<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No files uploaded yet. Drop a file above to get started.</p>')); return; }
+          files.forEach(function (f) {
+            box.appendChild(card(
+              '<div class="flex items-start justify-between gap-gutter-md"><div class="min-w-0">' +
+              '<p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">' + esc(f.original) + '</p>' +
+              '<p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">uploads/' + esc(f.stored) + ' · ' + fmtBytes(f.size) + ' · ' + esc(timeOf(f.ts)) + '</p></div>' +
+              '<a href="/files/' + encodeURIComponent(f.stored) + '" class="shrink-0 inline-flex items-center px-gutter-md py-gutter-xs rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Download</a></div>'
+            ));
+          });
+        }).catch(function () {});
+      }
+      function uploadFiles(list) {
+        if (!list || !list.length) return;
+        var fd = new FormData();
+        for (var i = 0; i < list.length; i++) fd.append('file', list[i]);
+        var st = document.getElementById('upload-status');
+        st.textContent = 'Uploading ' + list.length + ' file(s)…';
+        fetch('/api/upload', { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.error) { st.textContent = 'Upload failed: ' + d.error; return; }
+            st.textContent = 'Uploaded: ' + d.files.map(function (f) { return f.original; }).join(', ');
+            loadFiles(); loadChatApprovals();
+          })
+          .catch(function () { st.textContent = 'Upload failed — check connection and retry.'; });
+      }
+      (function () {
+        var dz = document.getElementById('upload-dropzone');
+        var inp = document.getElementById('upload-input');
+        if (!dz || !inp) return;
+        dz.addEventListener('click', function () { inp.click(); });
+        inp.addEventListener('change', function () { uploadFiles(inp.files); inp.value = ''; });
+        ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.style.borderColor = 'var(--tw-prose-links, #34D399)'; }); });
+        ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.style.borderColor = ''; }); });
+        dz.addEventListener('drop', function (e) { uploadFiles(e.dataTransfer ? e.dataTransfer.files : null); });
+      })();
+
+      // ------------------------------------------------------------ swarm & keys
+      function swarmDot(on) { return on ? 'bg-success' : 'bg-light-error dark:bg-dark-error'; }
+
+      function renderMonitorNodes(nodes) {
+        var box = document.getElementById('monitor-node-table'); if (!box) return;
+        var rows = (nodes || []).map(function (n) {
+          return '<tr class="border-b border-light-outline-variant dark:border-dark-outline-variant">' +
+            '<td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface">' + esc(n.name) + '</td>' +
+            '<td class="px-gutter-md py-gutter-sm font-mono text-mono-sm">' + esc(n.role || '') + '</td>' +
+            '<td class="px-gutter-md py-gutter-sm font-mono text-mono-sm">' + esc(n.wg_ip || '-') + '</td>' +
+            '<td class="px-gutter-md py-gutter-sm font-mono text-mono-sm">' + esc(n.host || '') + ':' + esc(n.port || '') + '</td>' +
+            '<td class="px-gutter-md py-gutter-sm font-mono text-mono-sm">ssh root@' + esc(n.host || '') + '</td>' +
+            '<td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs font-body text-body-sm"><span class="w-2 h-2 rounded-full ' + (n.online ? 'bg-success' : 'bg-light-error dark:bg-dark-error') + '"></span>' + (n.online ? 'online' : 'offline') + '</span></td>' +
+          '</tr>';
+        }).join('');
+        box.innerHTML = '<table class="w-full text-left border-collapse"><thead><tr class="border-b border-light-outline-variant dark:border-dark-outline-variant">' +
+          ['NODE', 'ROLE', 'MESH IP', 'ENDPOINT', 'SSH', 'STATUS'].map(function (h) {
+            return '<th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + h + '</th>';
+          }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table>';
+      }
+
+      var lastTopology = null;
+      function renderSwarm(d, topo) {
+        if (topo) lastTopology = topo;
+        var mcard = document.getElementById('swarm-master-card');
+        if (!d || d.available === false) {
+          document.getElementById('swarm-truth').textContent = 'unavailable';
+          document.getElementById('swarm-nodes-grid').innerHTML = '';
+          document.getElementById('swarm-credentials').innerHTML = '';
+          document.getElementById('swarm-tasks').innerHTML = '';
+          mcard.innerHTML = '';
+          mcard.appendChild(card('<p class="font-body text-body-md text-light-error dark:text-dark-error">' + esc((d && d.error) || 'swarm API unavailable') + '</p>'));
+          return;
+        }
+        document.getElementById('swarm-truth').textContent = d.truth || '…';
+        var m = d.master || {};
+        mcard.innerHTML = '';
+        mcard.appendChild(card(
+          '<div class="flex flex-wrap items-center gap-gutter-md">' +
+            '<span class="inline-flex items-center gap-gutter-xs"><span class="w-2 h-2 rounded-full ' + swarmDot(d.lease_valid) + '"></span>' +
+            '<span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Master: ' + esc(m.master || 'none') + '</span></span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">term ' + esc(m.term == null ? '-' : m.term) + ' · ttl ' + esc(m.ttl || '-') + 's</span>' +
+            '<span class="font-mono text-mono-sm ' + (d.lease_valid ? 'text-success' : 'text-light-error dark:text-dark-error') + '">' + (d.lease_valid ? 'lease valid' : 'lease expired') + '</span>' +
+            '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ml-auto">' + esc(d.origin || 'no git origin') + '</span>' +
+          '</div>' +
+          '<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-gutter-xs">This node: ' + esc(d.me) + ' · ' + esc(d.nodes.length) + ' nodes · ' + esc(d.credentials.length) + ' credentials · age identity ' + (d.identity ? 'present' : 'missing') + '</p>'
+        ));
+
+        var grid = document.getElementById('swarm-nodes-grid'); grid.innerHTML = '';
+        d.nodes.forEach(function (n) {
+          grid.appendChild(card(
+            '<div class="flex items-center justify-between gap-gutter-sm">' +
+              '<span class="inline-flex items-center gap-gutter-xs"><span class="w-2 h-2 rounded-full ' + swarmDot(n.online) + '"></span>' +
+              '<span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">' + esc(n.name) + '</span></span>' +
+              (n.is_master ? '<span class="font-mono text-mono-sm text-success">master</span>' : '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(n.role || 'servant') + '</span>') +
+            '</div>' +
+            '<p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-gutter-xs">' + esc(n.host) + ':' + esc(n.port) + ' · ' + (n.online ? 'online' : 'offline') + '</p>' +
+            '<button type="button" data-sessions="' + esc(n.name) + '" class="mt-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">' +
+              '<span class="material-symbols-outlined text-title-md">forum</span> Sessions</button>' +
+            '<a href="/api/swarm/pair-go/' + encodeURIComponent(n.name) + '" target="_blank" rel="noopener" class="mt-gutter-sm ml-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">' +
+              '<span class="material-symbols-outlined text-title-md">open_in_new</span> OpenCode UI</a>'
+          ));
+        });
+
+        var sel = document.getElementById('swarm-command-node'); sel.innerHTML = '';
+        d.nodes.forEach(function (n) {
+          var o = document.createElement('option'); o.value = n.name;
+          o.textContent = n.name + (n.is_master ? ' (master)' : '') + (n.online ? '' : ' · offline');
+          sel.appendChild(o);
+        });
+
+        var cbox = document.getElementById('swarm-credentials'); cbox.innerHTML = '';
+        if (!d.credentials.length) cbox.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No credentials stored yet.</p>'));
+        d.credentials.forEach(function (c) {
+          var opts = d.nodes.map(function (n) { return '<option value="' + esc(n.name) + '">' + esc(n.name) + '</option>'; }).join('');
+          var grants = (c.grants || []).map(function (g) {
+            return '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm">' + esc(g) +
+              '<button type="button" data-ungrant="' + esc(c.name) + '" data-node="' + esc(g) + '" aria-label="Ungrant ' + esc(g) + '" class="hover:text-light-error dark:hover:text-dark-error">✕</button></span>';
+          }).join('') || '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">master only</span>';
+          var revoked = c.status === 'revoked';
+          cbox.appendChild(card(
+            '<div class="flex flex-wrap items-center gap-gutter-sm">' +
+              '<span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">' + esc(c.name) + '</span>' +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(c.service || '') + '</span>' +
+              '<span class="font-mono text-mono-sm ' + (revoked ? 'text-light-error dark:text-dark-error' : 'text-success') + '">' + esc(c.status) + '</span>' +
+              '<span class="ml-auto font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(c.updated ? new Date(c.updated * 1000).toLocaleString() : '') + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-gutter-sm mt-gutter-sm">' + grants +
+              (revoked ? '' :
+                '<select data-grant-select="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm">' + opts + '</select>' +
+                '<button type="button" data-grant="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm">Grant</button>' +
+                '<button type="button" data-revoke="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-error dark:hover:border-dark-error font-label text-label-sm">Revoke</button>' +
+                '<button type="button" data-reveal="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm">Reveal</button>' +
+                '<button type="button" data-copy-secret="' + esc(c.name) + '" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm">Copy</button>') +
+            '</div>' +
+            '<code data-secret-box="' + esc(c.name) + '" class="hidden mt-gutter-sm block font-mono text-mono-sm break-all text-light-on-surface dark:text-dark-on-surface"></code>'
+          ));
+        });
+
+        var tbox = document.getElementById('swarm-tasks'); tbox.innerHTML = '';
+        if (!(d.tasks || []).length) tbox.appendChild(card('<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No tasks yet. Give the swarm a goal above.</p>'));
+        (d.tasks || []).slice(0, 10).forEach(function (r) {
+          var pct = Math.max(0, Math.min(100, Number(r.progress == null ? (r.status === 'done' ? 100 : 0) : r.progress)));
+          var barColor = r.status === 'failed' ? 'bg-light-error dark:bg-dark-error' : (r.status === 'done' ? 'bg-success' : 'bg-light-primary dark:bg-dark-primary');
+          var steps = r.steps || [];
+          var metaLine = '';
+          if (steps.length) {
+            metaLine = '<div class="flex flex-wrap items-center gap-gutter-xs mt-gutter-xs">' + steps.map(function (st) {
+              var dot = st.status === 'done' ? 'bg-success' : (st.status === 'failed' ? 'bg-light-error dark:bg-dark-error' : (st.status === 'running' ? 'bg-light-primary dark:bg-dark-primary animate-pulse' : 'bg-light-outline-variant dark:bg-dark-outline-variant'));
+              return '<span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm" title="' + esc(st.prompt || '') + '">' +
+                '<span class="w-2 h-2 rounded-full ' + dot + '"></span>' + esc(st.title || st.id) + ' → @' + esc(st.node || '') + '</span>';
+            }).join('') + '</div>';
+          }
+          var resultLine = (r.status === 'failed' && r.result) ? '<p class="font-mono text-mono-sm text-light-error dark:text-dark-error mt-gutter-xs whitespace-pre-wrap break-words">' + esc(String(r.result).slice(0, 300)) + '</p>' : '';
+          tbox.appendChild(card(
+            '<div class="flex flex-wrap items-center gap-gutter-sm">' +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(r.id) + '</span>' +
+              '<span class="font-mono text-mono-sm ' + (r.status === 'failed' ? 'text-light-error dark:text-dark-error' : (r.status === 'done' ? 'text-success' : '')) + '">' + esc(r.status) + '</span>' +
+              '<span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">' + esc(r.node) + '</span>' +
+              '<span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc((r.title || r.prompt || '').slice(0, 110)) + '</span>' +
+              '<span class="ml-auto font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + pct + '%</span>' +
+            '</div>' +
+            '<div class="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden mt-gutter-xs" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
+              '<div class="h-full ' + barColor + ' transition-all" style="width:' + pct + '%"></div>' +
+            '</div>' + metaLine + resultLine));
+        });
+
+        var md = document.getElementById('monitor-diagram');
+        if (md) {
+          try {
+            if (lastTopology && typeof renderSystemMap === 'function') {
+              renderSystemMap(md, lastTopology, d);
+            } else if (typeof renderSwarmDiagram === 'function') {
+              renderSwarmDiagram(md, d);
+            }
+            document.getElementById('topology-updated').textContent = 'updated ' + new Date().toLocaleTimeString();
+          } catch (e) {
+            if (typeof renderSwarmDiagram === 'function') { try { renderSwarmDiagram(md, d); } catch (e2) {} }
+          }
+        }
+        renderMonitorNodes(d.nodes || []);
+      }
+
+      function loadSwarm() {
+        Promise.all([
+          fetch('/api/swarm', { cache: 'no-store' }).then(function (r) { return r.json(); }),
+          fetch('/api/swarm/topology', { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
+        ]).then(function (res) { renderSwarm(res[0], res[1]); }).catch(function () {});
+      }
+
+      function swarmPost(path, body, statusEl) {
+        if (statusEl) statusEl.textContent = 'working…';
+        return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (statusEl) statusEl.textContent = d.error ? ('error: ' + d.error) : 'ok';
+            loadSwarm();
+            return d;
+          })
+          .catch(function (e) { if (statusEl) statusEl.textContent = 'failed: ' + e; });
+      }
+
+      function sessionTime(ts) {
+        return ts ? new Date(ts).toLocaleString() : '';
+      }
+
+      function sessionRow(node, s) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full text-left flex flex-wrap items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-transparent hover:border-light-outline-variant dark:hover:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors';
+        var ts = s.time && (s.time.updated || s.time.created);
+        b.innerHTML = '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(s.id || '') + '</span>' +
+          '<span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">' + esc(s.title || '(untitled)') + '</span>' +
+          '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(ts ? new Date(ts).toLocaleString() : '') + '</span>';
+        b.addEventListener('click', function () { openSession(node, s.id, s.title || '(untitled)'); });
+        return b;
+      }
+
+      function renderSessionTranscript(body, d) {
+        var msgs = (d && d.messages) || [];
+        body.innerHTML = '';
+        if (d && d.truncated) {
+          var note = document.createElement('p');
+          note.className = 'font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          note.textContent = 'Showing the latest ' + d.count + ' messages.';
+          body.appendChild(note);
+        }
+        if (!msgs.length) {
+          body.innerHTML += '<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No messages in this session.</p>';
+          return;
+        }
+        msgs.forEach(function (m) {
+          var el = document.createElement('article');
+          var borderCls = 'rounded-md border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md ';
+          if (m.type === 'user') {
+            el.className = borderCls + 'bg-light-surface-container-low dark:bg-dark-surface-container-low';
+            el.innerHTML = '<div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">' +
+              '<span class="font-label text-label-sm text-light-primary dark:text-dark-primary">USER</span>' +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(sessionTime(m.ts)) + '</span></div>' +
+              '<div class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap break-words">' + esc(m.text || '') + '</div>';
+          } else if (m.type === 'assistant') {
+            el.className = borderCls + 'bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest';
+            var html = '<div class="flex items-center justify-between gap-gutter-sm mb-gutter-xs">' +
+              '<span class="font-label text-label-sm text-success">ASSISTANT' + (m.model ? ' · ' + esc(m.model) : '') + '</span>' +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + esc(sessionTime(m.ts)) + '</span></div>';
+            (m.parts || []).forEach(function (p) {
+              if (p.type === 'text') {
+                html += '<div class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap break-words mb-gutter-xs">' + esc(p.text || '') + '</div>';
+              } else if (p.type === 'reasoning') {
+                html += '<details class="mb-gutter-xs"><summary class="cursor-pointer font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Reasoning</summary>' +
+                  '<div class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-pre-wrap break-words mt-gutter-xs">' + esc(p.text || '') + '</div></details>';
+              } else if (p.type === 'tool') {
+                var errCls = (p.status === 'error' || p.status === 'failed') ? 'text-light-error dark:text-dark-error' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+                html += '<details class="mb-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm">' +
+                  '<summary class="cursor-pointer font-mono text-mono-sm ' + errCls + '">Tool: ' + esc(p.name || 'tool') + ' · ' + esc(p.status || '') + '</summary>' +
+                  (p.input ? '<pre class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap break-words mt-gutter-xs">' + esc(p.input) + '</pre>' : '') +
+                  (p.output ? '<pre class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-pre-wrap break-words mt-gutter-xs">' + esc(p.output) + '</pre>' : '') +
+                  '</details>';
+              } else if (p.text) {
+                html += '<div class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-pre-wrap break-words mb-gutter-xs">' + esc(p.text) + '</div>';
+              }
+            });
+            if (m.error) {
+              html += '<div class="font-body text-body-sm text-light-error dark:text-dark-error mt-gutter-xs">Error: ' + esc(m.error) + '</div>';
+            }
+            el.innerHTML = html;
+          } else {
+            el.className = borderCls + (m.error ? 'border-light-error dark:border-dark-error' : '');
+            el.innerHTML = '<div class="font-mono text-mono-sm ' + (m.error ? 'text-light-error dark:text-dark-error' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant') + ' whitespace-pre-wrap break-words">' + esc(m.text || '') + '</div>';
+          }
+          body.appendChild(el);
+        });
+        body.scrollTop = 0;
+      }
+
+      function openSession(node, sid, title) {
+        var modal = document.getElementById('session-modal');
+        var body = document.getElementById('session-modal-body');
+        document.getElementById('session-modal-title').textContent = title || 'Session';
+        document.getElementById('session-modal-sub').textContent = node + ' · ' + (sid || '');
+        modal.hidden = false;
+        body.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Loading transcript…</p>';
+        fetch('/api/swarm/sessions/' + encodeURIComponent(node) + '/' + encodeURIComponent(sid), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.error) {
+              body.innerHTML = '<p class="font-body text-body-md text-light-error dark:text-dark-error">' + esc(d.error) + '</p>';
+              return;
+            }
+            renderSessionTranscript(body, d);
+          })
+          .catch(function (e) {
+            body.innerHTML = '<p class="font-body text-body-md text-light-error dark:text-dark-error">Could not load session: ' + esc(String(e)) + '</p>';
+          });
+      }
+
+      function loadSessions(node) {
+        document.getElementById('swarm-sessions-node').textContent = node;
+        var box = document.getElementById('swarm-sessions'); box.innerHTML = '';
+        fetch('/api/swarm/sessions/' + encodeURIComponent(node), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.error) { box.appendChild(card('<p class="font-body text-body-md text-light-error dark:text-dark-error">' + esc(d.error) + '</p>')); return; }
+            var list = Array.isArray(d) ? d : (d && Array.isArray(d.data) ? d.data : ((d && d.data && d.data.sessions) || []));
+            if (!list.length) { box.appendChild(card('<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No sessions.</p>')); return; }
+            list.slice(0, 30).forEach(function (s) {
+              box.appendChild(sessionRow(node, s));
+            });
+          })
+          .catch(function () { box.appendChild(card('<p class="font-body text-body-md text-light-error dark:text-dark-error">Could not reach node.</p>')); });
+      }
+
+      function copyText(text, btn) {
+        function done() {
+          if (!btn) return;
+          var o = btn.textContent; btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = o; }, 1200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done);
+        } else {
+          var ta = document.createElement('textarea'); ta.value = text;
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+        }
+      }
+
+      function fetchSecret(name) {
+        return fetch('/api/swarm/secret/' + encodeURIComponent(name), { cache: 'no-store' })
+          .then(function (r) { return r.json(); });
+      }
+
+      var bootstrapLoaded = false;
+      function loadBootstrap() {
+        if (bootstrapLoaded) return;
+        var box = document.getElementById('swarm-bootstrap'); if (!box) return;
+        bootstrapLoaded = true;
+        Promise.all([
+          fetch('/api/swarm/bootstrap', { cache: 'no-store' }).then(function (r) { return r.json(); }),
+          fetch('/api/swarm/identity', { cache: 'no-store' }).then(function (r) { return r.json(); })
+        ]).then(function (res) {
+          var b = res[0] || {}, id = res[1] || {};
+          box.innerHTML = '';
+          box.appendChild(card(
+            '<details>' +
+              '<summary class="cursor-pointer font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Full bootstrap command <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">(contains your GitHub token)</span></summary>' +
+              '<pre id="swarm-cmd" class="mt-gutter-sm p-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm whitespace-pre-wrap break-all text-light-on-surface dark:text-dark-on-surface">' + esc(b.command || 'unavailable') + '</pre>' +
+              '<button type="button" data-copy-target="swarm-cmd" class="mt-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm">Copy command</button>' +
+            '</details>'));
+          box.appendChild(card(
+            '<details>' +
+              '<summary class="cursor-pointer font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">age identity <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">(private key - back it up)</span></summary>' +
+              '<p class="mt-gutter-xs font-mono text-mono-sm break-all text-light-on-surface-variant dark:text-dark-on-surface-variant">public: ' + esc(id.public_key || '-') + '</p>' +
+              '<pre id="swarm-agekey" class="mt-gutter-sm p-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm whitespace-pre-wrap break-all text-light-on-surface dark:text-dark-on-surface">' + esc(id.private_key || 'unavailable') + '</pre>' +
+              '<button type="button" data-copy-target="swarm-agekey" class="mt-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant hover:border-success font-label text-label-sm">Copy age key</button>' +
+            '</details>'));
+        }).catch(function () { bootstrapLoaded = false; });
+      }
+
+      document.getElementById('swarm-master-btn').addEventListener('click', function () {
+        swarmPost('/api/swarm/master', { force: false }, document.getElementById('swarm-command-status'));
+      });
+      document.getElementById('swarm-refresh-btn').addEventListener('click', loadSwarm);
+      document.getElementById('swarm-run-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var goal = document.getElementById('swarm-run-goal').value.trim();
+        if (!goal) return;
+        var nodes = document.getElementById('swarm-run-nodes').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        swarmPost('/api/swarm/run', { goal: goal, nodes: nodes }, document.getElementById('swarm-run-status'))
+          .then(function (d) { if (d && d.task) document.getElementById('swarm-run-goal').value = ''; });
+      });
+      document.getElementById('swarm-command-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var node = document.getElementById('swarm-command-node').value;
+        var prompt = document.getElementById('swarm-command-prompt').value.trim();
+        var agent = document.getElementById('swarm-command-agent').value.trim();
+        if (!node || !prompt) return;
+        swarmPost('/api/swarm/command', { node: node, prompt: prompt, agent: agent || null },
+                  document.getElementById('swarm-command-status'));
+        document.getElementById('swarm-command-prompt').value = '';
+      });
+      document.getElementById('swarm-secret-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var name = document.getElementById('swarm-secret-name').value.trim();
+        var service = document.getElementById('swarm-secret-service').value.trim();
+        var value = document.getElementById('swarm-secret-value').value;
+        var grants = document.getElementById('swarm-secret-grants').value.split(',')
+          .map(function (s) { return s.trim(); }).filter(Boolean);
+        if (!name || !value) return;
+        swarmPost('/api/swarm/secret', { name: name, service: service, value: value, grants: grants },
+                  document.getElementById('swarm-secret-status'))
+          .then(function () { document.getElementById('swarm-secret-value').value = ''; });
+      });
+      document.getElementById('view-swarm').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button'); if (!b) return;
+        if (b.getAttribute('data-revoke')) {
+          swarmPost('/api/swarm/secret/revoke', { name: b.getAttribute('data-revoke') });
+        } else if (b.getAttribute('data-grant')) {
+          var name = b.getAttribute('data-grant');
+          var sel = document.querySelector('select[data-grant-select="' + name + '"]');
+          if (sel) swarmPost('/api/swarm/secret/grant', { name: name, node: sel.value, action: 'grant' });
+        } else if (b.getAttribute('data-ungrant')) {
+          swarmPost('/api/swarm/secret/grant', { name: b.getAttribute('data-ungrant'), node: b.getAttribute('data-node'), action: 'ungrant' });
+        } else if (b.getAttribute('data-sessions')) {
+          loadSessions(b.getAttribute('data-sessions'));
+        } else if (b.getAttribute('data-reveal')) {
+          var nm = b.getAttribute('data-reveal');
+          fetchSecret(nm).then(function (d) {
+            var el = document.querySelector('[data-secret-box="' + nm + '"]');
+            if (!el) return;
+            el.textContent = d.error ? ('error: ' + d.error) : d.value;
+            el.classList.remove('hidden');
+          });
+        } else if (b.getAttribute('data-copy-secret')) {
+          fetchSecret(b.getAttribute('data-copy-secret')).then(function (d) {
+            if (!d.error) copyText(d.value, b);
+          });
+        } else if (b.getAttribute('data-copy-target')) {
+          var el2 = document.getElementById(b.getAttribute('data-copy-target'));
+          if (el2) copyText(el2.textContent, b);
+        }
+      });
+
+      var VIEW_IDS = { runs: 'view-runs', chat: 'view-chat', swarm: 'view-swarm', monitor: 'view-monitor' };
+      var MONITOR_VIEWS = ['topology', 'errors', 'dashboards', 'evaluations', 'cost', 'files'];
+      var monitorCurrent = 'topology';
+      function showMonitor(name) {
+        monitorCurrent = name;
+        MONITOR_VIEWS.forEach(function (k) {
+          var el = document.getElementById('view-' + k);
+          if (el) el.hidden = (k !== name);
+        });
+        document.querySelectorAll('#monitor-nav .monitor-tab').forEach(function (b) {
+          b.classList.toggle('monitor-active', b.getAttribute('data-monitor') === name);
+        });
+        if (name === 'files') loadFiles();
+        if (name === 'topology') loadSwarm();
+      }
+      document.getElementById('monitor-nav').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-monitor]'); if (!b) return;
+        showMonitor(b.getAttribute('data-monitor'));
+      });
+      var runsSubtitleHTML = document.getElementById('page-subtitle').innerHTML;
+      var VIEW_META = {
+        chat: 'IRC stream · mention a node to wake it · approvals, traces, errors and files all live here',
+        monitor: 'Errors, nodes, evaluations, cost and files in one place',
+        swarm: 'Master lease, nodes, encrypted credentials and node bootstrap'
+      };
+      document.getElementById('side-nav').addEventListener('click', function (ev) {
+        var btn = ev.target.closest('button[data-view]'); if (!btn) return;
+        var v = btn.getAttribute('data-view');
+        document.querySelectorAll('.nav-item').forEach(function (n) { n.classList.remove('nav-active'); });
+        btn.classList.add('nav-active');
+        var lbl = btn.querySelector('.font-label');
+        document.getElementById('page-title').textContent = lbl ? lbl.textContent : 'Dashboard';
+        var sub = document.getElementById('page-subtitle');
+        if (v === 'runs') { sub.innerHTML = runsSubtitleHTML; } else { sub.textContent = VIEW_META[v] || ''; }
+        Object.keys(VIEW_IDS).forEach(function (k) {
+          var el = document.getElementById(VIEW_IDS[k]);
+          if (k === v) { el.hidden = false; } else { el.hidden = true; }
+        });
+        if (v === 'chat') loadChat();
+        if (v === 'monitor') showMonitor(monitorCurrent);
+        if (v === 'swarm') { loadSwarm(); loadBootstrap(); }
+        window.scrollTo({ top: 0 });
+      });
+
+      function refresh() {
+        fetch('/api/state', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+          document.getElementById('kpi-total').textContent = fmtInt(d.stats.total);
+          document.getElementById('kpi-success').textContent = d.stats.success_pct.toFixed(1) + '%';
+          document.getElementById('kpi-p95').textContent = fmtDur(d.stats.p95_s);
+          document.getElementById('kpi-errors').textContent = fmtInt(d.stats.failed);
+          renderChart(d.stats.buckets);
+          renderNodes(d.nodes);
+          renderRuns(d.stats.runs, d.stats.total);
+          renderTraces(d.stats.traces);
+          renderErrors(d.stats.errors);
+          renderEvals(d.stats.evals);
+          renderCost(d);
+          applyFilter();
+        }).catch(function () {
+          document.getElementById('live-dot').className = 'w-1.5 h-1.5 rounded-full bg-light-error dark:bg-dark-error';
+        });
+      }
+      var sessionModal = document.getElementById('session-modal');
+      if (sessionModal) {
+        document.getElementById('session-modal-close').addEventListener('click', function () { sessionModal.hidden = true; });
+        sessionModal.addEventListener('click', function (ev) { if (ev.target === sessionModal) sessionModal.hidden = true; });
+        document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !sessionModal.hidden) sessionModal.hidden = true; });
+      }
+      refresh();
+      loadChatApprovals();
+      loadSwarm();
+      loadBootstrap();
+      setInterval(function () { if (live) refresh(); }, 15000);
+      setInterval(loadChatApprovals, 8000);
+      setInterval(function () { if (!document.getElementById('view-chat').hidden) loadChat(); }, 3000);
+      setInterval(function () {
+        if (!document.getElementById('view-swarm').hidden && !document.getElementById('view-monitor').hidden) loadSwarm();
+        else if (!document.getElementById('view-swarm').hidden || !document.getElementById('view-monitor').hidden) loadSwarm();
+      }, 4000);
+    })();
+  </script>
+  <script>function renderSystemMap(container, topo, state) {
+  function esc(x) {
+    return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  var W = 1000, H = 640;
+  var font = 'ui-sans-serif, system-ui, -apple-system, sans-serif';
+  var mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+  var nodes = (topo && topo.nodes) || [];
+  var svc = (topo && topo.services) || {};
+  var redis = svc.redis || {};
+  var truth = svc.truth || {};
+  var masterName = (topo && topo.master && topo.master.master) || '';
+  var master = null;
+  for (var i = 0; i < nodes.length; i++) { if (nodes[i].is_master || nodes[i].name === masterName) { master = nodes[i]; break; } }
+  if (!master && nodes.length) master = nodes[0];
+  if (!master) master = { name: 'no master', online: false, host: '-', port: '-', dashboard: false, is_master: true };
+  var workers = nodes.filter(function (n) { return n !== master; });
+  var tasks = (topo && topo.tasks) || (state && state.tasks) || [];
+  var active = tasks.filter(function (t) { return t.status !== 'done' && t.status !== 'failed'; });
+  var showTasks = (active.length ? active : tasks).slice(0, 4);
+
+  var out = [];
+  out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Live swarm system design: browser, master, workers, GitHub truth, Redis chat and session backups">');
+  out.push('<defs>');
+  out.push('<filter id="sm-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.35"/></filter>');
+  out.push('<marker id="sm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#71717A"/></marker>');
+  out.push('</defs>');
+  out.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>');
+  out.push('<text x="500" y="26" text-anchor="middle" fill="#A1A1AA" font-family="' + font + '" font-size="13" letter-spacing="1.5">SWARM SYSTEM MAP · LIVE</text>');
+
+  function box(x, y, w, h, stroke, fill) {
+    out.push('<g filter="url(#sm-shadow)"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="' + (fill || '#1B1B1F') + '" stroke="' + (stroke || '#3F3F46') + '" stroke-width="1.5"/></g>');
+  }
+  function dot(x, y, ok) { out.push('<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + (ok ? '#22C55E' : '#EF4444') + '"/>'); }
+  function text(x, y, str, opts) {
+    opts = opts || {};
+    out.push('<text x="' + x + '" y="' + y + '" fill="' + (opts.fill || '#A1A1AA') + '" font-family="' + (opts.mono ? mono : font) + '" font-size="' + (opts.size || 10) + '"' +
+      (opts.bold ? ' font-weight="700"' : '') + (opts.anchor ? ' text-anchor="' + opts.anchor + '"' : '') + '>' + esc(str) + '</text>');
+  }
+  function line(x1, y1, x2, y2, color, width, dashed, arrow) {
+    out.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" stroke-width="' + (width || 1.5) + '"' +
+      (dashed ? ' stroke-dasharray="5 4"' : '') + (arrow ? ' marker-end="url(#sm-arrow)"' : '') + ' opacity="0.85"/>');
+  }
+  function path(d, color, width, dashed, arrow) {
+    out.push('<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (width || 1.5) + '"' + (dashed ? ' stroke-dasharray="5 4"' : '') + (arrow ? ' marker-end="url(#sm-arrow)"' : '') + ' opacity="0.85"/>');
+  }
+
+  // ---- layout boxes
+  var GH = { x: 24, y: 48, w: 245, h: 112 };
+  var YOU = { x: 24, y: 240, w: 180, h: 112 };
+  var MA = { x: 330, y: 190, w: 250, h: 132 };
+  var RD = { x: 700, y: 48, w: 265, h: 118 };
+  var workerX = [665, 838], workerY = 196, workerW = 160, workerH = 82, workerGap = 12;
+
+  // ---- edges
+  // browser <-> master dashboard
+  line(YOU.x + YOU.w, YOU.y + 56, MA.x, MA.y + 66, '#60A5FA', 2, false, true);
+  // browser <-> github
+  line(YOU.x + 90, YOU.y, YOU.x + 120, GH.y + GH.h, '#4ADE80', 1.5, true, true);
+  text(112, 204, 'clone / restore', { fill: '#4ADE80', size: 9 });
+  // master <-> github truth sync
+  path('M ' + (MA.x + 40) + ' ' + MA.y + ' C ' + (MA.x + 40) + ' 130, 230 150, ' + (GH.x + GH.w) + ' ' + (GH.y + 72), '#4ADE80', 1.7, false, true);
+  text(258, 128, 'truth sync (2 min)', { fill: '#4ADE80', size: 9 });
+  // master <-> redis
+  path('M ' + (MA.x + MA.w - 25) + ' ' + MA.y + ' C ' + (MA.x + MA.w + 10) + ' 140, 690 125, ' + RD.x + ' ' + (RD.y + 70), '#C084FC', 1.7, false, true);
+  text(590, 112, 'chat + backups', { fill: '#C084FC', size: 9 });
+  // master -> workers
+  workers.forEach(function (w, idx) {
+    var col = idx % 2, row = Math.floor(idx / 2);
+    var wx = workerX[col], wy = workerY + row * (workerH + workerGap);
+    line(MA.x + MA.w, MA.y + 45 + row * 18, wx, wy + 38, w.online ? '#71717A' : '#EF4444', 1.5, false, true);
+    // worker <-> redis dashed
+    path('M ' + (wx + 80) + ' ' + wy + ' C ' + (wx + 80) + ' 155, ' + (RD.x + 120) + ' 175, ' + (RD.x + 130) + ' ' + (RD.y + RD.h), '#C084FC', 0.9, true, false);
+  });
+
+  // ---- GitHub box
+  box(GH.x, GH.y, GH.w, GH.h, '#166534');
+  dot(GH.x + 18, GH.y + 24, truth.configured);
+  text(GH.x + 32, GH.y + 28, 'GitHub · swarm-truth', { fill: '#F4F4F5', size: 13, bold: true });
+  text(GH.x + 16, GH.y + 52, 'single source of truth (private)', { size: 10 });
+  var repo = String(truth.repo || '');
+  repo = repo.replace(/https:\/\/[^@]+@/, 'https://***@');
+  text(GH.x + 16, GH.y + 72, repo.replace('https://github.com/', 'gh: ') || 'no origin remote', { mono: true, size: 9 });
+  text(GH.x + 16, GH.y + 94, String(truth.last_commit || '').slice(0, 42), { mono: true, size: 9, fill: '#71717A' });
+
+  // ---- Browser / You box
+  box(YOU.x, YOU.y, YOU.w, YOU.h, '#2563EB');
+  dot(YOU.x + 18, YOU.y + 24, true);
+  text(YOU.x + 32, YOU.y + 28, 'You · Browser', { fill: '#F4F4F5', size: 13, bold: true });
+  text(YOU.x + 16, YOU.y + 52, 'Swarm dashboard :8787', { mono: true, size: 9 });
+  text(YOU.x + 16, YOU.y + 70, 'OpenCode Web UI (any node)', { mono: true, size: 9 });
+  text(YOU.x + 16, YOU.y + 88, '@mentions in Swarm Chat', { mono: true, size: 9 });
+
+  // ---- Master box
+  box(MA.x, MA.y, MA.w, MA.h, '#3B82F6', '#172033');
+  dot(MA.x + 20, MA.y + 26, master.online);
+  text(MA.x + 34, MA.y + 31, master.name + ' · MASTER', { fill: '#F4F4F5', size: 14, bold: true });
+  text(MA.x + 16, MA.y + 56, 'OpenCode ' + (master.online ? 'online' : 'offline') + ' · :' + (master.port || '-'), { mono: true, size: 10, fill: master.online ? '#86EFAC' : '#FCA5A5' });
+  text(MA.x + 16, MA.y + 74, 'Dashboard ' + (master.dashboard ? 'online' : 'offline') + ' · :8787', { mono: true, size: 10, fill: master.dashboard ? '#86EFAC' : '#FCA5A5' });
+  text(MA.x + 16, MA.y + 92, 'mesh ' + (master.wg_ip || '-') + ' · host ' + (master.host || '-'), { mono: true, size: 9 });
+  text(MA.x + 16, MA.y + 112, 'lease ' + ((topo && topo.master && topo.master.term) || '-') + ' · ' + (topo && topo.lease_valid ? 'valid' : 'expired'), { mono: true, size: 9, fill: (topo && topo.lease_valid) ? '#86EFAC' : '#FCA5A5' });
+
+  // ---- Redis box
+  var redisOk = !!redis.online;
+  box(RD.x, RD.y, RD.w, RD.h, redisOk ? '#7E22CE' : '#991B1B', redisOk ? '#211A2B' : '#2A1717');
+  dot(RD.x + 18, RD.y + 24, redisOk);
+  text(RD.x + 32, RD.y + 28, 'Redis · ' + (redis.host || '10.77.0.4:6379'), { fill: '#F4F4F5', size: 13, bold: true });
+  text(RD.x + 16, RD.y + 52, 'swarm chat stream: ' + (redis.chat_messages == null ? '-' : redis.chat_messages) + ' messages', { mono: true, size: 10, fill: '#E9D5FF' });
+  text(RD.x + 16, RD.y + 71, 'session backups: ' + (redis.session_backups == null ? '-' : redis.session_backups) + ' nodes', { mono: true, size: 10, fill: '#E9D5FF' });
+  text(RD.x + 16, RD.y + 90, 'fast path for chat + SQLite snapshots', { size: 9 });
+  if (!redisOk) text(RD.x + 16, RD.y + 106, 'offline: ' + (redis.error || 'unreachable'), { size: 9, fill: '#FCA5A5' });
+
+  // ---- Worker cards
+  if (!workers.length) {
+    text(748, 240, 'no servant nodes registered', { size: 11 });
+  }
+  workers.forEach(function (w, idx) {
+    var col = idx % 2, row = Math.floor(idx / 2);
+    var wx = workerX[col], wy = workerY + row * (workerH + workerGap);
+    box(wx, wy, workerW, workerH, w.is_me ? '#A78BFA' : '#3F3F46');
+    dot(wx + 16, wy + 21, w.online);
+    text(wx + 28, wy + 25, String(w.name).slice(0, 18), { fill: '#F4F4F5', size: 11, bold: true });
+    text(wx + 12, wy + 45, 'mesh ' + (w.wg_ip || '-'), { mono: true, size: 9 });
+    text(wx + 12, wy + 60, 'OpenCode ' + (w.online ? 'up' : 'down') + ' · dash ' + (w.dashboard ? 'up' : 'down'), { mono: true, size: 8.5, fill: w.online ? '#86EFAC' : '#FCA5A5' });
+    var bk = w.last_backup && w.last_backup.ts ? ('backup ' + Math.max(0, Math.round((Date.now() / 1000 - w.last_backup.ts) / 60)) + 'm ago') : 'no backup yet';
+    text(wx + 12, wy + 74, bk, { mono: true, size: 8, fill: '#71717A' });
+  });
+
+  // ---- Tasks / progress panel (bottom-left)
+  var TX = 24, TY = 376, TW = 590, TH = 236;
+  box(TX, TY, TW, TH, '#3F3F46');
+  text(TX + 16, TY + 26, 'SWARM TASKS · LIVE PROGRESS', { fill: '#A1A1AA', size: 11, bold: true, letterSpacing: '1' });
+  if (!showTasks.length) {
+    text(TX + 16, TY + 58, 'No tasks yet. Give the master a goal in Swarm & Keys → Run with swarm.', { size: 11 });
+  }
+  showTasks.forEach(function (t, idx) {
+    var y = TY + 48 + idx * 45;
+    var pct = Math.max(0, Math.min(100, Number(t.progress || 0)));
+    var color = t.status === 'failed' ? '#EF4444' : (t.status === 'done' ? '#22C55E' : '#60A5FA');
+    text(TX + 16, y, ('[' + t.status + '] ' + (t.title || t.prompt || t.id || '')).slice(0, 72), { fill: '#E4E4E7', size: 10.5 });
+    text(TX + TW - 16, y, pct + '%', { fill: color, size: 10.5, mono: true, anchor: 'end' });
+    out.push('<rect x="' + (TX + 16) + '" y="' + (y + 8) + '" width="' + (TW - 32) + '" height="8" rx="4" fill="#27272A"/>');
+    out.push('<rect x="' + (TX + 16) + '" y="' + (y + 8) + '" width="' + ((TW - 32) * pct / 100).toFixed(1) + '" height="8" rx="4" fill="' + color + '"/>');
+    if (t.steps && t.steps.length) {
+      var st = t.steps.map(function (s) { return (s.status === 'done' ? '✓' : s.status === 'failed' ? '✗' : s.status === 'running' ? '▶' : '·') + (s.title || s.id) + '@' + (s.node || ''); }).join('  ');
+      text(TX + 16, y + 29, st.slice(0, 105), { fill: '#71717A', size: 8.5 });
+    } else {
+      text(TX + 16, y + 29, (t.node || '') + ' · ' + (t.kind || ''), { fill: '#71717A', size: 8.5 });
+    }
+  });
+
+  // Legend bottom-right
+  var LX = 640, LY = 602;
+  out.push('<circle cx="' + LX + '" cy="' + (LY - 4) + '" r="4" fill="#22C55E"/><text x="' + (LX + 10) + '" y="' + LY + '" fill="#A1A1AA" font-family="' + font + '" font-size="9">online</text>');
+  out.push('<circle cx="' + (LX + 62) + '" cy="' + (LY - 4) + '" r="4" fill="#EF4444"/><text x="' + (LX + 72) + '" y="' + LY + '" fill="#A1A1AA" font-family="' + font + '" font-size="9">offline</text>');
+  out.push('<line x1="' + (LX + 122) + '" y1="' + (LY - 4) + '" x2="' + (LX + 152) + '" y2="' + (LY - 4) + '" stroke="#C084FC" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (LX + 160) + '" y="' + LY + '" fill="#A1A1AA" font-family="' + font + '" font-size="9">chat/backup path</text>');
+  out.push('</svg>');
+  container.innerHTML = out.join('');
+}
+</script>
+</body></html>

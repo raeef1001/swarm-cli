@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenCode Swarm Worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/root/.config/opencode/opencode.env
+ExecStart=/root/.opencode/bin/opencode serve --hostname 0.0.0.0 --port 4096
+Restart=always
+RestartSec=3
+WorkingDirectory=/root
+
+[Install]
+WantedBy=multi-user.target
