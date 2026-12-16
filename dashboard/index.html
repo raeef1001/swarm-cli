@@ -1036,7 +1036,7 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
     var s = String(text == null ? "" : text);
     // Mentions, model refs like "(Big Pickle, opencode/big-pickle)" or bare
     // "opencode/big-pickle" get their own visual tokens so logs scan quickly.
-    var re = /(@[A-Za-z0-9_-]+)|\(([^()\n]{1,60}), ([A-Za-z0-9._:-]+\/[A-Za-z0-9._:-]+)\)|\(([A-Za-z0-9._:-]+) · ([A-Za-z0-9._:-]+)\)|(\b[A-Za-z0-9._:-]+\/[A-Za-z0-9._:-]+\b)/g;
+    var re = /(@[A-Za-z0-9_-]+)|\(([^()\n]{1,60}), ([A-Za-z0-9._:-]+\/[A-Za-z0-9._:-]+)\)|\(([A-Za-z0-9._:-]+) · ([A-Za-z0-9._:-]+)\)|(\b(?:opencode|openai|anthropic|google|deepseek|meta|mistral|xai|qwen|nvidia)\/[A-Za-z0-9._:-]+\b)/g;
     var last = 0;
     var m;
     while ((m = re.exec(s)) !== null) {
@@ -1055,9 +1055,10 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         var chip = document.createElement("span");
         chip.className = "chat-model";
         chip.textContent = m[2];
+        chip.title = m[3];
         var idSpan = document.createElement("span");
         idSpan.className = "chat-model-id";
-        idSpan.textContent = m[3];
+        idSpan.textContent = "· " + m[3].split("/").pop();
         chip.appendChild(idSpan);
         parent.appendChild(chip);
         parent.appendChild(makeTextNode(")"));
@@ -1068,14 +1069,19 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
         pair.textContent = m[4];
         var provSpan = document.createElement("span");
         provSpan.className = "chat-model-id";
-        provSpan.textContent = m[5];
+        provSpan.textContent = "· " + m[5];
         pair.appendChild(provSpan);
         parent.appendChild(pair);
         parent.appendChild(makeTextNode(")"));
       } else {
         var dim = document.createElement("span");
         dim.className = "chat-model";
-        dim.textContent = m[6];
+        var parts = m[6].split("/");
+        dim.textContent = parts[parts.length - 1];
+        var dimProv = document.createElement("span");
+        dimProv.className = "chat-model-id";
+        dimProv.textContent = "· " + parts.slice(0, -1).join("/");
+        dim.appendChild(dimProv);
         parent.appendChild(dim);
       }
       last = re.lastIndex;
