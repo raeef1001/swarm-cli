@@ -1,0 +1,571 @@
+#!/usr/bin/env python3
+"""swarm - one CLI for the whole swarm.
+
+Any node can become master with a single command after SSH:
+
+    swarm master
+
+Other nodes join with:
+
+    swarm join <master-host>
+
+Then the master can drive every servant's OpenCode:
+
+    swarm task "run the test suite" --node rafy-a1 --wait
+
+Secrets live age-encrypted in the truth repo and can be granted per node:
+
+    swarm secret set huggingface --service huggingface --stdin --grant rafy-a1
+    swarm secret grant github rafy-a2
+    swarm secret revoke openai
+"""
+import argparse
+import base64
+import json
+import os
+import socket
+import shutil
+import subprocess
+import sys
+import time
+
+from swarmlib.truth import Truth, redact
+from swarmlib import registry
+from swarmlib import secrets as sec
+from swarmlib import mesh
+from swarmlib import dispatch as swarm_dispatch
+from swarmlib.dispatch import local_port, endpoint_for
+from swarmlib.oc import OC, OCError, assistant_text, idle_outcome
+
+DASHBOARD = "/root/swarm-dashboard/server.py"
+DASHBOARD_PORT = int(os.environ.get("SWARM_DASHBOARD_PORT", "8787"))
+SSH_KEY = "/root/.ssh/id_ed25519_swarm"
+
+
+# --------------------------------------------------------------------- helpers
+def ok(msg):
+    print(f"\033[32m✓\033[0m {msg}")
+
+
+def warn(msg):
+    print(f"\033[33m!\033[0m {msg}")
+
+
+def fail(msg):
+    print(f"\033[31m✗\033[0m {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def port_open(host, port, timeout=0.4):
+    try:
+        with socket.create_connection((host, int(port)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _opencode_bin():
+    return shutil.which("opencode") or os.environ.get("OPENCODE") or "/root/.opencode/bin/opencode"
+
+
+def ensure_local_opencode():
+    p = local_port()
+    if OC("127.0.0.1", p).online():
+        return p
+    binp = _opencode_bin()
+    if not os.path.exists(binp):
+        warn("opencode binary not found; cannot start a local server")
+        return p
+    pw = ""
+    try:
+        pw = json.load(open("/root/.config/opencode/service.json"))["password"]
+    except Exception:
+        pass
+    env = dict(os.environ, OPENCODE_PASSWORD=pw) if pw else dict(os.environ)
+    os.makedirs("/tmp/opencode", exist_ok=True)
+    log = open("/tmp/opencode/swarm-serve.log", "ab")
+    subprocess.Popen([binp, "serve", "--hostname", "0.0.0.0", "--port", "4096"],
+                     env=env, stdout=log, stderr=log, start_new_session=True)
+    for _ in range(30):
+        time.sleep(1)
+        if OC("127.0.0.1", 4096).online():
+            return 4096
+    warn("local opencode server did not come up on :4096")
+    return p
+
+
+def ensure_dashboard():
+    if port_open("127.0.0.1", DASHBOARD_PORT):
+        return True
+    if not os.path.exists(DASHBOARD):
+        warn(f"dashboard not found at {DASHBOARD}")
+        return False
+    os.makedirs("/tmp/opencode", exist_ok=True)
+    log = open("/tmp/opencode/swarm-dashboard.log", "ab")
+    subprocess.Popen([sys.executable, DASHBOARD], stdout=log, stderr=log,
+                     start_new_session=True)
+    for _ in range(20):
+        time.sleep(0.5)
+        if port_open("127.0.0.1", DASHBOARD_PORT):
+            return True
+    return False
+
+
+def ssh_cmd(host, remote):
+    args = ["ssh", "-o", "StrictHostKeyChecking=accept-new", "-o", "BatchMode=yes"]
+    if os.path.exists(SSH_KEY):
+        args += ["-i", SSH_KEY]
+    args += [f"root@{host}", remote]
+    return args
+
+
+def scp_cmd(host, src, dst):
+    args = ["scp", "-o", "StrictHostKeyChecking=accept-new", "-o", "BatchMode=yes"]
+    if os.path.exists(SSH_KEY):
+        args += ["-i", SSH_KEY]
+    args += [f"root@{host}:{src}", dst]
+    return args
+
+
+def print_table(rows, headers):
+    widths = [len(h) for h in headers]
+    for r in rows:
+        for i, c in enumerate(r):
+            widths[i] = max(widths[i], len(str(c)))
+    line = "  ".join(h.ljust(widths[i]) for i, h in enumerate(headers))
+    print(line)
+    print("  ".join("-" * w for w in widths))
+    for r in rows:
+        print("  ".join(str(c).ljust(widths[i]) for i, c in enumerate(r)))
+
+
+# -------------------------------------------------------------------- commands
+def cmd_init(a):
+    t = Truth().ensure()
+    if a.remote:
+        t.set_remote(a.remote)
+        registry.set_config(t, github_remote=a.remote)
+    ok(f"truth store ready at {t.root}" + (f" (origin {redact(t.remote_url())})" if t.remote_url() else ""))
+
+
+def cmd_master(a):
+    t = Truth().ensure()
+    name = registry.node_name()
+    had_identity = sec.has_identity()
+    age_pub = sec.ensure_identity()
+    if not had_identity:
+        warn("no age identity found; generated a new one at " + sec.KEY_FILE)
+        warn("existing encrypted credentials may be unreadable here - copy age.key from the old master "
+             "or use 'swarm join --with-key'")
+    port = ensure_local_opencode()
+    dash = ensure_dashboard()
+    prev = registry.master_info(t).get("master")
+    registry.register_node(t, name, host=registry.local_ip(), port=port,
+                           role="master", age_pubkey=age_pub)
+    if prev and prev != name:
+        pn = registry.get_node(t, prev)
+        if pn:
+            pn["role"] = "servant"
+            t.write_json(registry.node_path(prev), pn, msg=f"nodes: {prev} demoted")
+    m = registry.claim_master(t, name, ttl=a.ttl, force=a.force)
+    cfg = registry.config(t)
+    if not t.remote_url() and cfg.get("github_remote"):
+        t.set_remote(cfg["github_remote"])
+    registry.set_config(t, default_port=port)
+    t.append_event("master.claimed", {"master": name, "term": m["term"]})
+    ok(f"master: {name} (term {m['term']}, ttl {m['ttl']}s)")
+    print(f"  opencode   http://127.0.0.1:{port}")
+    print(f"  dashboard  http://127.0.0.1:{DASHBOARD_PORT}" + ("" if dash else "  (not running)"))
+    print(f"  truth      {t.root}")
+    print(f"  origin     {redact(t.remote_url()) or '(none)'}")
+    print(f"  nodes      {len(registry.list_nodes(t))} registered")
+    print("\n  Browser control: open the dashboard, or `opencode pair` for the native web UI.")
+
+
+def cmd_release(a):
+    t = Truth().ensure()
+    if registry.release_master(t, registry.node_name()):
+        ok("master lease released")
+    else:
+        warn("this node is not the master")
+
+
+def cmd_enroll(a):
+    """Runs on the master (via ssh from `swarm join`)."""
+    t = Truth().ensure()
+    name = a.name
+    host = a.host or os.environ.get("SSH_CLIENT", "127.0.0.1").split()[0]
+    age = a.age or None
+    n = registry.register_node(t, name, host=host, port=a.port, age_pubkey=age,
+                               role="servant", notes="enrolled")
+    # allow servants to push into this repo over ssh
+    t.git("config", "receive.denyCurrentBranch", "updateInstead")
+    t.append_event("node.enrolled", {"node": name, "host": host})
+    print(json.dumps({"ok": True, "node": n, "truth": t.root}, sort_keys=True))
+
+
+def cmd_join(a):
+    master = a.master
+    name = a.name or registry.node_name()
+    t = Truth()
+    age_pub = sec.ensure_identity()
+    if not t.exists(".git"):
+        os.makedirs(t.root, exist_ok=True)
+        ok(f"copying truth store from {master}")
+        ssh = subprocess.Popen(ssh_cmd(master, "tar -C /root/fleet/truth -czf - ."),
+                               stdout=subprocess.PIPE)
+        tar = subprocess.Popen(["tar", "-C", t.root, "-xzf", "-"], stdin=ssh.stdout)
+        ssh.stdout.close()
+        if tar.wait() != 0 or ssh.wait() != 0:
+            fail(f"could not copy truth store from {master} (is swarm installed there?)")
+    r = subprocess.run(ssh_cmd(master, f"swarm enroll --name {name} --host {registry.local_ip()} --age {age_pub}"),
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        fail("enroll failed on master: " + (r.stderr or r.stdout)[-500:])
+    t.set_remote(f"ssh://root@{master}/root/fleet/truth")
+    t.sync()
+    registry.register_node(t, name, host=registry.local_ip(), port=4096,
+                           role="servant", age_pubkey=age_pub)
+    if a.with_key:
+        os.makedirs("/root/fleet/secrets", mode=0o700, exist_ok=True)
+        r = subprocess.run(scp_cmd(master, "/root/fleet/secrets/age.key", "/root/fleet/secrets/age.key"),
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            warn("could not copy age.key: " + (r.stderr or "")[-300:])
+        else:
+            os.chmod("/root/fleet/secrets/age.key", 0o600)
+            ok("copied the master age identity (this node can decrypt all swarm secrets)")
+    ok(f"joined swarm; master={master}; node={name}")
+    print("  opencode on this node must listen on 0.0.0.0:4096 for the master to drive it.")
+
+
+def cmd_sync(a):
+    t = Truth().ensure()
+    name = registry.node_name()
+    if registry.is_master(t, name):
+        registry.heartbeat(t, name)
+    res = t.sync()
+    if res.get("skipped"):
+        warn(res["skipped"])
+    elif res.get("ok"):
+        ok(f"synced {res.get('remote', '')}")
+    else:
+        warn("sync failed")
+        print(json.dumps(res, indent=2))
+    if a.quiet:
+        return
+    print(json.dumps(res, indent=2))
+
+
+def cmd_status(a):
+    t = Truth().ensure()
+    me = registry.node_name()
+    m = registry.master_info(t)
+    valid = registry.lease_valid(m)
+    print(f"truth      {t.root}")
+    print(f"origin     {redact(t.remote_url()) or '(none)'}")
+    print(f"this node  {me}")
+    print(f"master     {m.get('master') or '(none)'}  term={m.get('term', '-')}  "
+          f"{'valid' if valid else 'EXPIRED'}"
+          + (f"  expires in {int(registry.lease_expiry(m) - time.time())}s" if valid else ""))
+    nodes = registry.list_nodes(t)
+    rows = []
+    for n in nodes:
+        online = "yes" if port_open(n.get("host", ""), n.get("port", 4096), 0.3) else "-"
+        if n.get("name") == me:
+            online = "yes" if OC("127.0.0.1", local_port()).online() else "-"
+        rows.append([n["name"], n.get("role", "servant"), f"{n.get('host')}:{n.get('port')}",
+                     online, "key" if n.get("age_pubkey") else "-"])
+    print()
+    print_table(rows or [["(none)", "", "", "", ""]], ["NODE", "ROLE", "ENDPOINT", "OPENCODE", "AGE"])
+    creds = sec.list_secrets(t)
+    active = [c for c in creds if c.get("status") == "active"]
+    print(f"\ncredentials  {len(active)} active / {len(creds)} total")
+    for c in active:
+        print(f"  {c['name']:<20} {c.get('service', ''):<14} grants: {', '.join(c.get('grants') or []) or '-'}")
+    tasks = registry.recent_tasks(t, 8)
+    if tasks:
+        print("\nrecent tasks")
+        for r in tasks:
+            print(f"  {r['id']}  {r.get('status', ''):<10} {r.get('node', ''):<16} {r.get('prompt', '')[:60]}")
+
+
+def cmd_nodes(a):
+    t = Truth().ensure()
+    if a.action == "list":
+        rows = [[n["name"], n.get("role", ""), f"{n.get('host')}:{n.get('port')}",
+                 n.get("age_pubkey", "")[:16] + ("…" if n.get("age_pubkey") else "")] for n in registry.list_nodes(t)]
+        print_table(rows or [["(none)", "", "", ""]], ["NODE", "ROLE", "ENDPOINT", "AGE KEY"])
+    elif a.action == "add":
+        registry.register_node(t, a.name, host=a.host, port=a.port, role=a.role,
+                               age_pubkey=a.age)
+        ok(f"node {a.name} registered at {a.host}:{a.port}")
+    elif a.action == "remove":
+        ok(f"removed {a.name}") if registry.remove_node(t, a.name) else warn("not found")
+
+
+def cmd_task(a):
+    t = Truth().ensure()
+    name = a.node or registry.master_info(t).get("master") or registry.node_name()
+    try:
+        out = swarm_dispatch.dispatch(t, name, a.prompt, agent=a.agent,
+                                      wait=a.wait, timeout=a.timeout)
+    except Exception as e:
+        fail(str(e))
+    rec = out["task"]
+    ok(f"{rec['id']} -> {name} (session {out['session']}, opencode v{out.get('version')})")
+    if a.wait:
+        ok("done")
+        if out.get("text"):
+            print("\n" + out["text"])
+    else:
+        print(f"  follow up: swarm task-status {rec['id']}")
+
+
+def cmd_task_status(a):
+    t = Truth().ensure()
+    rec = registry.get_task(t, a.task)
+    if not rec:
+        fail("unknown task")
+    host, port, scheme = endpoint_for(t, rec["node"])
+    oc = OC(host, port, scheme=scheme)
+    try:
+        msgs = oc.messages(rec["session_id"])
+        print(assistant_text(msgs) or "(no assistant text yet)")
+    except Exception as e:
+        warn(f"cannot read session: {e}")
+    print(json.dumps(rec, indent=2))
+
+
+def cmd_secret(a):
+    t = Truth().ensure()
+    if a.action == "list":
+        creds = sec.list_secrets(t)
+        rows = [[c["name"], c.get("service", ""), c.get("status", ""),
+                 ",".join(c.get("grants") or []) or "-",
+                 time.strftime("%Y-%m-%d %H:%M", time.localtime(c.get("updated", 0)))] for c in creds]
+        print_table(rows or [["(none)", "", "", "", ""]], ["NAME", "SERVICE", "STATUS", "GRANTS", "UPDATED"])
+    elif a.action == "set":
+        if a.from_file:
+            value = open(a.from_file).read()
+        elif a.value is not None:
+            value = a.value
+        else:
+            value = sys.stdin.read()
+        if not value.strip():
+            fail("empty value")
+        rec = sec.set_secret(t, a.name, value, service=a.service, grants=a.grant)
+        ok(f"stored {a.name} (age-encrypted) grants={rec['grants']}")
+    elif a.action == "get":
+        try:
+            value = sec.get_secret(t, a.name)
+        except Exception as e:
+            fail(str(e))
+        if a.out:
+            sec.export_to_file(t, a.name, a.out)
+            ok(f"wrote {a.out} (0600)")
+        else:
+            sys.stdout.write(value)
+    elif a.action == "grant":
+        rec = sec.grant(t, a.name, a.node)
+        ok(f"{a.name} granted to {a.node}; grants={rec['grants']}")
+    elif a.action == "ungrant":
+        rec = sec.ungrant(t, a.name, a.node)
+        ok(f"{a.name} ungranted from {a.node}; grants={rec['grants']}")
+    elif a.action == "revoke":
+        sec.revoke(t, a.name)
+        ok(f"{a.name} revoked")
+
+
+def cmd_up(a):
+    """One command on any instance: pull the truth from GitHub, become master, open OpenCode."""
+    t = Truth()
+    repo = a.repo or os.environ.get("SWARM_REPO")
+    if not t.exists(".git"):
+        if not repo:
+            fail("no truth store on this node; pass --repo <github-url> (or set SWARM_REPO)")
+        token = a.token or os.environ.get("SWARM_GH_TOKEN") or os.environ.get("GH_TOKEN")
+        if not token and shutil.which("gh"):
+            r = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True)
+            if r.returncode == 0:
+                token = r.stdout.strip()
+        os.makedirs(os.path.dirname(t.root), exist_ok=True)
+        args = ["git"]
+        if token:
+            b64 = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+            args += ["-c", f"http.extraHeader=AUTHORIZATION: basic {b64}"]
+        args += ["clone", repo, t.root]
+        ok(f"cloning truth store from {redact(repo)}")
+        subprocess.run(args, check=True)
+        t.git("remote", "set-url", "origin", repo)
+        if token:
+            os.makedirs("/root/fleet/secrets", mode=0o700, exist_ok=True)
+            p = "/root/fleet/secrets/github.token"
+            with open(p, "w") as f:
+                f.write(token)
+            os.chmod(p, 0o600)
+            t.git("config", "credential.helper",
+                  "!f() { echo username=x-access-token; echo password=$(cat /root/fleet/secrets/github.token); }; f")
+    t = Truth().ensure()
+    res = t.sync()
+    if res.get("ok") and not res.get("skipped"):
+        ok(f"pulled latest from {res.get('remote')}")
+    elif not res.get("skipped"):
+        warn("could not sync with origin; continuing with the local copy")
+    name = registry.node_name()
+    had = sec.has_identity()
+    age_pub = sec.ensure_identity()
+    if not had:
+        warn("no age identity; generated a new one at " + sec.KEY_FILE)
+        warn("encrypted credentials from the old master will be unreadable here")
+    port = ensure_local_opencode()
+    dash = ensure_dashboard()
+    registry.register_node(t, name, host=registry.local_ip(), port=port,
+                           role="master", age_pubkey=age_pub)
+    m = registry.claim_master(t, name, ttl=a.ttl, force=a.force)
+    registry.set_config(t, default_port=port)
+    t.append_event("master.claimed", {"master": name, "term": m["term"], "via": "up"})
+    ok(f"up: {name} is master (term {m['term']})")
+    print(f"  opencode   http://127.0.0.1:{port}")
+    print(f"  dashboard  http://127.0.0.1:{DASHBOARD_PORT}" + ("" if dash else "  (not running)"))
+    print(f"  truth      {t.root}  ({redact(t.remote_url()) or 'no origin'})")
+    if not a.no_open:
+        try:
+            oc = OC("127.0.0.1", port)
+            code = oc.pair().get("code")
+            urls = oc.urls()
+            if code and urls:
+                print(f"\n  OpenCode web UI (one-time, 5 min): {urls[0].rstrip('/')}/auth/connect/{code}")
+        except Exception:
+            print("\n  OpenCode web UI: run 'opencode pair' on this node for a browser link")
+
+
+def cmd_mesh(a):
+    t = Truth().ensure()
+    name = registry.node_name()
+    if a.action == "join":
+        r = mesh.join(t, name)
+        ok(f"mesh: {name} -> {r['wg_ip']} (wg pubkey {r['wg_pubkey'][:12]}…)")
+        if not a.no_up:
+            print(json.dumps(mesh.up(t, name)))
+    elif a.action in ("up", "sync"):
+        print(json.dumps(mesh.up(t, name)))
+    elif a.action == "down":
+        print(json.dumps(mesh.down()))
+    else:
+        s = mesh.status(t)
+        print_table(s["peers"] or [["(none)", "-", "-", "-"]],
+                    ["NODE", "MESH IP", "WG KEY", "ENDPOINT"])
+        if s["live"]:
+            print("\n" + s["live"])
+
+
+def cmd_dashboard(a):
+    if ensure_dashboard():
+        ok(f"dashboard on http://127.0.0.1:{DASHBOARD_PORT}")
+    else:
+        fail("dashboard did not start (see /tmp/opencode/swarm-dashboard.log)")
+
+
+# ------------------------------------------------------------------------ main
+def build_parser():
+    p = argparse.ArgumentParser(prog="swarm", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("init", help="create the truth store (and set a git remote)")
+    s.add_argument("--remote")
+    s.set_defaults(func=cmd_init)
+
+    s = sub.add_parser("master", help="become master of the swarm (single command)")
+    s.add_argument("--force", action="store_true", help="take over an active lease")
+    s.add_argument("--ttl", type=int, default=registry.DEFAULT_TTL)
+    s.set_defaults(func=cmd_master)
+
+    s = sub.add_parser("release", help="release the master lease")
+    s.set_defaults(func=cmd_release)
+
+    s = sub.add_parser("join", help="join an existing swarm via its master")
+    s.add_argument("master")
+    s.add_argument("--name")
+    s.add_argument("--with-key", action="store_true",
+                   help="also copy the master age identity (lets this node decrypt every swarm secret)")
+    s.set_defaults(func=cmd_join)
+
+    s = sub.add_parser("enroll", help="(internal) register a joining node; run on master")
+    s.add_argument("--name", required=True)
+    s.add_argument("--host")
+    s.add_argument("--port", type=int, default=4096)
+    s.add_argument("--age")
+    s.set_defaults(func=cmd_enroll)
+
+    s = sub.add_parser("sync", help="pull --rebase + push the truth store")
+    s.add_argument("--quiet", action="store_true")
+    s.set_defaults(func=cmd_sync)
+
+    s = sub.add_parser("status", help="show master, nodes, credentials, tasks")
+    s.set_defaults(func=cmd_status)
+
+    s = sub.add_parser("nodes", help="list/add/remove swarm nodes")
+    s.add_argument("action", nargs="?", default="list", choices=["list", "add", "remove"])
+    s.add_argument("name", nargs="?")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=4096)
+    s.add_argument("--role", default="servant")
+    s.add_argument("--age")
+    s.set_defaults(func=cmd_nodes)
+
+    s = sub.add_parser("task", help="send a prompt to a node's OpenCode (master -> slave)")
+    s.add_argument("prompt")
+    s.add_argument("--node")
+    s.add_argument("--agent")
+    s.add_argument("--wait", action="store_true")
+    s.add_argument("--timeout", type=int, default=1800)
+    s.set_defaults(func=cmd_task)
+
+    s = sub.add_parser("task-status", help="read a dispatched task's transcript")
+    s.add_argument("task")
+    s.set_defaults(func=cmd_task_status)
+
+    s = sub.add_parser("secret", help="manage swarm credentials")
+    s.add_argument("action", choices=["list", "set", "get", "grant", "ungrant", "revoke"])
+    s.add_argument("name", nargs="?")
+    s.add_argument("node", nargs="?", help="node for grant/ungrant")
+    s.add_argument("--service", default="")
+    s.add_argument("--value")
+    s.add_argument("--from-file")
+    s.add_argument("--grant", action="append", default=[], metavar="NODE")
+    s.add_argument("--out", help="for get: write to a 0600 file instead of stdout")
+    s.set_defaults(func=cmd_secret)
+
+    s = sub.add_parser("dashboard", help="start the swarm dashboard if needed")
+    s.set_defaults(func=cmd_dashboard)
+
+    s = sub.add_parser("up", help="pull from GitHub, become master, open OpenCode on this node")
+    s.add_argument("--repo")
+    s.add_argument("--token")
+    s.add_argument("--force", action="store_true", help="take over an active master lease")
+    s.add_argument("--ttl", type=int, default=300)
+    s.add_argument("--no-open", action="store_true", help="do not create a web UI pairing link")
+    s.set_defaults(func=cmd_up)
+
+    s = sub.add_parser("mesh", help="WireGuard mesh (join/sync/up/down/status)")
+    s.add_argument("action", nargs="?", default="status", choices=["join", "sync", "up", "down", "status"])
+    s.add_argument("--no-up", action="store_true", help="join without bringing the interface up")
+    s.set_defaults(func=cmd_mesh)
+
+    return p
+
+
+def main(argv=None):
+    a = build_parser().parse_args(argv)
+    try:
+        a.func(a)
+    except KeyboardInterrupt:
+        sys.exit(130)
+    except Exception as e:
+        fail(str(e))
+
+
+if __name__ == "__main__":
+    main()
