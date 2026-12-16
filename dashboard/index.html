@@ -1172,6 +1172,394 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   }
 }
 
+/* ==========================================================================
+   V2 · CONSISTENCY PASS
+   Agent Runs is the reference surface and is intentionally left untouched.
+   This layer only normalises the other views to its type, surface, radius and
+   control language, and fixes the mobile shell + wide tables.
+   ========================================================================== */
+
+/* ---------------------------------------------------------- shared scale */
+#view-chat, #view-swarm, #view-credentials, #view-monitor,
+#view-approvals, #view-traces { font-size: 13px; }
+
+/* Section headings: same voice as Agent Runs section titles. */
+#view-swarm h2, #view-credentials h2, #view-monitor h2,
+#view-approvals > h2, #view-traces > h2 {
+  font-family: var(--s-display) !important;
+  font-size: 17px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.025em !important;
+  font-weight: 600 !important;
+  color: var(--s-text) !important;
+}
+/* Card titles one step down, still Sora. */
+#view-swarm > article h3, #view-credentials > article h3,
+#view-monitor article h3, #view-approvals article h3, #view-traces article h3 {
+  font-family: var(--s-display) !important;
+  font-size: 14.5px !important;
+  letter-spacing: -0.015em !important;
+  font-weight: 600 !important;
+}
+/* Muted supporting copy matches the Runs subtitle. */
+#view-swarm p.font-body, #view-credentials p.font-body,
+#view-monitor p.font-body, #view-approvals > p, #view-traces > p {
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+  color: var(--s-muted) !important;
+}
+/* One label floor across every non-Runs surface. */
+#view-chat .font-label, #view-swarm .font-label, #view-credentials .font-label,
+#view-monitor .font-label, #view-approvals .font-label, #view-traces .font-label {
+  font-size: 10.5px !important;
+  letter-spacing: 0.02em;
+}
+
+/* Cards use the Agent Runs 14px family; compact rows sit one step in. */
+#view-swarm > article, #view-credentials > article,
+#view-topology > div, #nodes-grid article, #swarm-nodes-grid article,
+#approvals-list article, #traces-list article {
+  border-radius: 14px !important;
+  border-color: var(--s-line) !important;
+  background: var(--s-2) !important;
+}
+#swarm-credentials article, #swarm-tasks article,
+#errors-list article, #evals-list article, #cost-list article,
+#files-list article, #chat-log .approval-card {
+  border-radius: 12px !important;
+  border-color: var(--s-line) !important;
+  background: var(--s-2) !important;
+}
+#view-swarm > article, #view-credentials > article,
+#view-topology > div { padding: 20px !important; }
+#nodes-grid article, #swarm-nodes-grid article { padding: 16px 18px !important; }
+
+/* Counts and meta chips read as data, not dust. */
+#nodes-count, #credentials-count { font-size: 10.5px !important; }
+#view-swarm > div:first-child span.font-mono,
+#view-credentials > div:first-child span.font-mono { font-size: 10.5px !important; }
+
+/* Form controls share the Runs 32-34px control rhythm. */
+#view-swarm input, #view-swarm select, #view-swarm textarea,
+#view-credentials input, #view-credentials select,
+#view-monitor input, #view-monitor select {
+  font-size: 13px !important;
+  min-height: 34px;
+}
+#view-swarm textarea { padding-top: 10px !important; }
+
+/* ---------------------------------------------------------------- chat */
+#view-chat .chat-mhead {
+  min-height: 56px;
+  padding: 4px 0 14px;
+  gap: 10px;
+  border-bottom-color: var(--s-line) !important;
+}
+#view-chat .chat-mhead h1 { font-size: 21px; letter-spacing: -0.03em; }
+#view-chat .chat-mhead .sub { font-size: 12.5px; color: var(--s-muted); }
+#view-chat .chat-mhead .as { height: 30px; padding: 0 12px; font-size: 11.5px; }
+#view-chat .chat-mhead .as b { font-size: 11.5px; color: var(--s-text); }
+#view-chat .chat-traces-toggle { height: 30px; padding: 0 12px; font-size: 11.5px; }
+#view-chat .chat-live { font-size: 10.5px; color: var(--s-muted); }
+#view-chat .chat-live::before { width: 7px; height: 7px; }
+#approval-badge { font-size: 10px; height: 20px; min-width: 20px; }
+#view-chat .chat-nodebar { padding: 12px 0 4px; gap: 10px; }
+#chat-node-tabs { background: var(--s-1); border-color: var(--s-line); padding: 3px; }
+#chat-node-tabs button { height: 26px; padding: 0 12px; font-size: 11.5px; }
+#chat-who button[data-nick] { font-size: 10.5px; height: 24px; padding: 0 10px; }
+#chat-log { border-radius: 14px !important; background: var(--s-1) !important; }
+#chat-log .msgs { padding: 14px 0 24px; }
+#chat-log .msg { padding: 9px 20px 3px; }
+#chat-log .av { width: 34px; height: 34px; border-radius: 10px; font-size: 11.5px; }
+#chat-log .head { line-height: 21px; gap: 8px; }
+#chat-log .head .name { font-size: 13.5px; }
+#chat-log .head time { font-size: 10.5px; color: var(--s-muted); }
+#chat-log .head .masterpill { font-size: 10px; line-height: 16px; padding: 0 7px; }
+#chat-log .text { font-size: 15px; line-height: 23px; color: #E4E4E7; }
+#chat-log .text code, #chat-log .text pre { font-size: 12.5px; }
+#chat-log .daysep span { font-size: 10px; padding: 4px 12px; }
+#chat-log .sys, #chat-log .chat-sys-note { font-size: 12px; }
+#chat-log .sys .stamp { font-size: 10.5px; }
+#chat-log .trace-line { font-size: 12px; line-height: 20px; }
+#chat-log .chat-model { font-size: 10.5px; line-height: 19px; padding: 0 9px; }
+#chat-log .chat-model-bar select { height: 30px !important; font-size: 11.5px !important; }
+#chat-log .approval-card { padding: 14px 16px; }
+#chat-log .approval-card .ahead .pill { font-size: 10px; }
+#chat-log .btn { height: 30px; font-size: 12px; }
+#chat-log .file, #chat-log .snip { border-radius: 10px; }
+#chat-node-panel { border-radius: 14px !important; padding: 16px 18px !important; }
+#chat-node-panel h3 { font-size: 15px; }
+#chat-node-panel a, #chat-node-panel button { font-size: 11px !important; height: 28px; }
+.composer-box { border-radius: 16px; padding: 6px; }
+#chat-input { font-size: 14.5px !important; height: 38px; }
+.composer-box .cbtn { height: 34px; font-size: 12px; }
+.composer-box .cbtn.primary { height: 34px; }
+.composer-meta { font-size: 10.5px; color: var(--s-muted); }
+@media (max-width: 699px) {
+  #chat-log .text { font-size: 15.5px !important; line-height: 24px !important; }
+  #chat-log .head .name { font-size: 14.5px !important; }
+  #chat-log .sys { font-size: 12.5px !important; }
+  #chat-log .daysep span { font-size: 10px !important; }
+}
+
+/* ---------------------------------------------------------------- swarm & keys */
+#view-swarm > div:first-child button { height: 32px; font-size: 11.5px; }
+#swarm-master-card article { padding: 18px 20px !important; }
+#swarm-master-card .font-title { font-size: 15px !important; }
+#swarm-master-card article span.font-mono { font-size: 10.5px !important; }
+#swarm-nodes-grid .font-title { font-size: 14px !important; }
+#swarm-nodes-grid .font-mono { font-size: 10.5px !important; }
+#swarm-nodes-grid button, #swarm-nodes-grid a {
+  border-radius: 999px !important;
+  height: 28px;
+  font-size: 11px !important;
+  padding: 0 10px !important;
+}
+#swarm-tasks article { padding: 14px 16px !important; }
+#swarm-tasks .font-mono { font-size: 10.5px !important; }
+#swarm-tasks .font-body { font-size: 12px !important; }
+#swarm-sessions button { font-size: 12px !important; padding: 10px 12px !important; }
+#swarm-run-form button, #swarm-command-form button { height: 32px !important; font-size: 11.5px !important; }
+#swarm-run-goal, #swarm-command-prompt { font-size: 13px !important; line-height: 1.5 !important; }
+#swarm-run-nodes, #swarm-command-node, #swarm-command-agent { height: 34px; }
+#swarm-bootstrap pre, #swarm-bootstrap code { font-size: 11.5px !important; }
+#swarm-bootstrap button { font-size: 11px !important; }
+
+/* ---------------------------------------------------------------- credentials */
+#credentials-filter { height: 32px !important; width: 220px !important; font-size: 12px !important; }
+#credentials-stats article { padding: 18px 20px !important; }
+#credentials-stats article p.font-display { font-size: 34px !important; line-height: 1 !important; }
+#credentials-stats article h3 {
+  font-size: 10.5px !important;
+  letter-spacing: 0.13em !important;
+  color: var(--s-muted) !important;
+}
+#swarm-credentials { gap: 10px !important; }
+#swarm-credentials article { padding: 16px 18px !important; }
+.cred-head { gap: 10px; }
+.cred-avatar {
+  width: 32px; height: 32px; border-radius: 9px;
+  font-size: 11px;
+  background: var(--s-3) !important;
+  border-color: var(--s-line) !important;
+  color: var(--s-muted) !important;
+}
+.cred-title { font-size: 14px; }
+.cred-service { font-size: 10.5px; color: var(--s-muted); }
+.cred-status {
+  font-size: 10px !important;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  text-transform: uppercase;
+}
+.cred-updated { font-size: 10px; color: var(--s-muted); }
+@media (min-width: 900px) { .cred-updated { margin-left: auto; } }
+@media (max-width: 899px) { .cred-updated { width: 100%; } }
+.cred-grants, .cred-actions { margin-top: 12px; gap: 8px; }
+.grant-chip { font-size: 10.5px; padding: 3px 9px; }
+.cred-select { font-size: 11.5px !important; height: 28px; }
+.cred-btn { font-size: 11.5px; padding: 4px 10px; border-radius: 999px; height: 28px; }
+.cred-btn .material-symbols-outlined { font-size: 14px; }
+.cred-field > span { font-size: 10px; letter-spacing: 0.12em; }
+.cred-field input { font-size: 12.5px !important; height: 34px; }
+.cred-submit { font-size: 12px; height: 34px; border-radius: 999px; }
+
+/* ---------------------------------------------------------------- monitor */
+#monitor-nav {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--s-1);
+  border-color: var(--s-line);
+}
+#monitor-nav .monitor-tab {
+  height: 30px;
+  padding: 0 14px !important;
+  font-size: 12px !important;
+  color: var(--s-muted) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+}
+#monitor-nav .monitor-tab:hover { background: rgba(255, 255, 255, 0.04) !important; color: var(--s-text) !important; }
+#monitor-nav .monitor-tab.monitor-active {
+  background: var(--s-4) !important;
+  color: var(--s-text) !important;
+  border-color: var(--s-line) !important;
+}
+#monitor-nav .monitor-tab.monitor-active::before {
+  content: "";
+  display: inline-block;
+  width: 6px; height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--s-primary);
+  vertical-align: 1px;
+}
+#monitor-diagram { padding: 4px 0 8px; }
+#topology-updated { font-size: 10.5px !important; color: var(--s-muted) !important; }
+#monitor-node-table { border-top: 1px solid var(--s-line-soft); padding-top: 4px; }
+#monitor-node-table table { min-width: 700px; }
+#monitor-node-table th {
+  font-family: var(--s-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.12em !important;
+  color: var(--s-muted) !important;
+  padding: 10px 12px !important;
+}
+#monitor-node-table td {
+  font-size: 12px !important;
+  padding: 10px 12px !important;
+  border-color: var(--s-line-soft) !important;
+}
+#monitor-node-table tbody tr { height: 42px; }
+#monitor-node-table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+#errors-list article, #evals-list article, #cost-list article,
+#files-list article, #traces-list article { padding: 14px 16px !important; }
+#errors-list article .font-mono, #evals-list article .font-mono,
+#cost-list article .font-mono, #files-list article .font-mono,
+#traces-list article .font-mono { font-size: 11px !important; }
+#errors-list article .font-body, #evals-list article .font-body,
+#cost-list article .font-body, #traces-list article .font-body { font-size: 12.5px !important; }
+#cost-account article { padding: 18px 20px !important; }
+#cost-account article p.font-body {
+  font-size: 10.5px !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#cost-account article p.font-display { font-size: 32px !important; line-height: 1 !important; }
+#nodes-grid h3 { font-size: 14.5px !important; }
+#nodes-grid .font-mono { font-size: 10.5px !important; }
+#nodes-grid button, #nodes-grid a {
+  border-radius: 999px !important;
+  height: 28px;
+  font-size: 11px !important;
+  padding: 0 10px !important;
+}
+#upload-dropzone { padding: 32px 24px !important; }
+#upload-dropzone p.font-title { font-size: 15px !important; }
+#upload-dropzone p.font-body { font-size: 12.5px !important; }
+#upload-status { font-size: 11px !important; }
+#files-list a { font-size: 11px !important; height: 28px; }
+
+/* Wide tables: on phones the secondary columns collapse, so nothing scrolls. */
+@media (max-width: 767px) {
+  #monitor-node-table th:nth-child(3), #monitor-node-table td:nth-child(3),
+  #monitor-node-table th:nth-child(4), #monitor-node-table td:nth-child(4),
+  #monitor-node-table th:nth-child(5), #monitor-node-table td:nth-child(5) { display: none !important; }
+  #monitor-node-table table { min-width: 0 !important; width: 100% !important; }
+  #monitor-node-table td, #monitor-node-table th { padding: 10px 8px !important; }
+}
+
+/* ---------------------------------------------------------------- approvals & traces */
+.media-card h2 { font-size: 14px !important; }
+.media-card h2 span { font-size: 11.5px !important; }
+.media-card header a, .media-card header .pill { font-size: 10px !important; }
+.media-card summary { font-size: 10.5px !important; }
+#approvals-list article { padding: 16px 18px !important; }
+#approvals-list article h3 { font-size: 14.5px !important; }
+#approvals-list article button[data-appr] {
+  border-radius: 999px !important;
+  height: 30px;
+  font-size: 11.5px !important;
+}
+
+/* Session overlay: same label floor as the views. */
+#session-modal .font-label { font-size: 10px !important; }
+#session-modal-sub { font-size: 10.5px !important; }
+
+/* ---------------------------------------------------------------- mobile shell */
+@media (max-width: 1023px) {
+  #app-shell { min-height: 100dvh !important; }
+  aside { width: 100% !important; border-right: 0 !important; }
+  #side-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    overflow: visible !important;
+    padding: 8px 12px 12px !important;
+    gap: 6px !important;
+  }
+  #side-nav .nav-item {
+    flex: none !important;
+    min-width: 0 !important;
+    min-height: 42px;
+    padding: 8px 10px !important;
+    white-space: normal !important;
+  }
+  #side-nav .nav-item .font-label { font-size: 12px !important; }
+  #side-nav .nav-item .material-symbols-outlined { font-size: 18px !important; }
+  .nav-label { display: none !important; }
+  /* chat keeps its full height: nav becomes one compact icon row */
+  #app-shell.chat-mode #side-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+  #app-shell.chat-mode #side-nav .nav-item {
+    min-height: 40px;
+    justify-content: center;
+    padding: 6px 4px !important;
+  }
+  #app-shell.chat-mode #side-nav .nav-item .font-label {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  #side-nav { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #app-shell.chat-mode #side-nav { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 767px) {
+  #workspace > header {
+    padding: 16px 16px 14px !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+  #page-title { font-size: 26px !important; }
+  #page-subtitle { font-size: 12.5px !important; }
+  .header-actions { width: 100%; justify-content: flex-start !important; flex-wrap: wrap; gap: 8px !important; }
+  .status-cluster { flex: 1 1 220px; justify-content: space-between; }
+  #new-alert-btn { flex: 0 0 auto; }
+  #main { padding: 18px 16px 32px !important; gap: 24px !important; }
+  #monitor-nav { width: 100%; border-radius: 16px; }
+}
+@media (max-width: 420px) {
+  #page-title { font-size: 24px !important; }
+  .eyebrow { font-size: 10px !important; }
+}
+
+/* Shell labels: the 10px floor, without touching layout or colour. */
+aside > div:first-child span.font-label { font-size: 10px !important; }
+.nav-label { font-size: 10px !important; }
+.eyebrow { font-size: 10px !important; }
+
+/* Final token alignment on the remaining hand-coloured labels. */
+#chat-log .daysep span { color: var(--s-muted) !important; }
+#chat-log .sys, #chat-log .chat-sys-note { color: var(--s-muted) !important; }
+#chat-log .sys .stamp { color: #71717A !important; }
+.cred-field > span { color: var(--s-muted) !important; }
+.cred-btn { border-radius: 999px !important; }
+.cred-submit { border-radius: 999px !important; }
+
+/* Accent text uses the semantic tokens, not pastel tints. */
+#chat-log .text { color: var(--s-text); }
+#chat-who button[data-nick].online { color: var(--s-success) !important; }
+#chat-log .at { color: var(--s-warning) !important; }
+#chat-log .chat-model { color: var(--s-primary) !important; }
+#chat-log .chat-model-id { color: var(--s-muted) !important; }
+#chat-log .approval-card .ahead .pill { color: var(--s-tertiary) !important; }
+.cred-btn { color: var(--s-text) !important; }
+
+@media (pointer: coarse) {
+  .composer-box .cbtn { height: 38px; }
+  #chat-form button[type="submit"] { min-width: 52px; }
+}
+
   </style>
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
