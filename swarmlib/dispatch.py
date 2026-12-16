@@ -1,5 +1,6 @@
 """Dispatch prompts from a master to any node's OpenCode and record the task."""
 import os
+import threading
 
 from . import registry
 from .oc import OC, assistant_text, idle_outcome
@@ -53,3 +54,38 @@ def dispatch(t, node, prompt, agent=None, wait=False, timeout=1800,
         if status == "failed":
             raise RuntimeError(error or "agent run failed")
     return out
+
+
+def track_async(task_id, node, session_id, timeout=3600):
+    """Wait for an already-dispatched prompt in a daemon thread and finalize its task.
+
+    Used by the dashboard when it sends a prompt with wait=False so the task card
+    moves from running to done/failed with the assistant's result.
+    """
+    def run():
+        t = None
+        try:
+            from .truth import Truth
+            t = Truth().ensure()
+            registry.update_task(t, task_id, status="running", progress=5)
+            host, port, scheme = endpoint_for(t, node)
+            oc = OC(host, port, scheme=scheme, timeout=min(timeout, 120))
+            oc.wait(session_id, timeout=timeout)
+            msgs = oc.messages(session_id)
+            outcome, error = idle_outcome(msgs)
+            text = assistant_text(msgs)
+            status = "failed" if outcome == "failed" else "done"
+            registry.update_task(t, task_id, status=status, progress=100,
+                                 result=(error if status == "failed" else text))
+        except Exception as e:
+            try:
+                if t is None:
+                    from .truth import Truth
+                    t = Truth().ensure()
+                registry.update_task(t, task_id, status="failed", progress=100,
+                                     result=str(e)[:1000])
+            except Exception:
+                pass
+    th = threading.Thread(target=run, name="swarm-track-" + task_id, daemon=True)
+    th.start()
+    return th

@@ -92,7 +92,9 @@ Installer options:
 
 Open the dashboard over its allowed IP/port (see private `swarm-truth` README
 for the current URL). Visiting `/` sets an `HttpOnly`, `SameSite=Lax` cookie used
-to authorize browser POSTs; local requests work without the cookie.
+to authorize browser POSTs and sensitive dashboard reads (secret reveal, age
+identity, bootstrap command, OpenCode UI pairing); local requests work without
+the cookie. Keep UFW on port 8787 restricted to your browser IP and the mesh.
 
 Views:
 - **Swarm Chat** — `#swarm`, mention routing (`@node`, `@all`, `@master`), files, approvals, traces. Backed by Redis.

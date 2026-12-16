@@ -665,21 +665,21 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 self._send(502, json.dumps({"error": str(e)[:300]}))
         elif p.startswith("/api/swarm/secret/"):
-            if not self._is_local():
-                self._send(403, json.dumps({"error": "loopback only"})); return
-            name = p.rsplit("/", 1)[1]
+            if not self._authorized():
+                self._send(403, json.dumps({"error": "forbidden"})); return
+            name = urllib.parse.unquote(p.rsplit("/", 1)[1])
             try: self._send(200, json.dumps({"name": name, "value": swarm_secrets.get_secret(swarm_truth(), name)}))
             except Exception as e: self._send(404, json.dumps({"error": str(e)[:300]}))
         elif p == "/api/swarm/identity":
-            if not self._is_local():
-                self._send(403, json.dumps({"error": "loopback only"})); return
+            if not self._authorized():
+                self._send(403, json.dumps({"error": "forbidden"})); return
             try:
                 self._send(200, json.dumps({"public_key": swarm_secrets.public_key(),
                                             "private_key": open(swarm_secrets.KEY_FILE).read()}))
             except Exception as e: self._send(404, json.dumps({"error": str(e)[:300]}))
         elif p == "/api/swarm/bootstrap":
-            if not self._is_local():
-                self._send(403, json.dumps({"error": "loopback only"})); return
+            if not self._authorized():
+                self._send(403, json.dumps({"error": "forbidden"})); return
             try:
                 t = swarm_truth(); repo = t.remote_url()
                 try: token = swarm_secrets.get_secret(t, "github")
@@ -703,8 +703,8 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 self._send(502, json.dumps({"error": str(e)[:300]}))
         elif p.startswith("/api/swarm/pair/"):
-            if not self._is_local():
-                self._send(403, json.dumps({"error": "loopback only"})); return
+            if not self._authorized():
+                self._send(403, json.dumps({"error": "forbidden"})); return
             try:
                 node = p.rsplit("/", 1)[1]
                 t = swarm_truth()
@@ -838,6 +838,7 @@ class H(BaseHTTPRequestHandler):
                     if not prompt or not node:
                         self._send(400, json.dumps({"error": "node and prompt required"})); return
                     out = swarm_dispatch.dispatch(t, node, prompt, agent=body.get("agent") or None)
+                    swarm_dispatch.track_async(out["task"]["id"], node, out["session"])
                     self._send(200, json.dumps({"ok": True, "task": out["task"], "session": out["session"], "node": out["node"]}))
                 elif p == "/api/swarm/run":
                     goal = str(body.get("goal", "")).strip()
@@ -889,10 +890,23 @@ class H(BaseHTTPRequestHandler):
         else: self._send(404, "not found", "text/plain")
     def log_message(self, *a): pass
 
+def reconcile_prompt_tasks():
+    """Resume result tracking for dashboard-dispatched prompt tasks after a restart."""
+    try:
+        t = swarm_truth()
+        for rec in swarm_registry.recent_tasks(t, 50):
+            if (rec.get("kind") in (None, "prompt") and rec.get("status") in ("running", "dispatched")
+                    and rec.get("session_id") and rec.get("node")):
+                swarm_dispatch.track_async(rec["id"], rec["node"], rec["session_id"])
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
     seed_store()
     if SWARM_OK:
         threading.Thread(target=chat_agent_loop, daemon=True).start()
+        threading.Thread(target=reconcile_prompt_tasks, daemon=True).start()
     host = os.environ.get("SWARM_DASHBOARD_HOST", "0.0.0.0")
     port = int(os.environ.get("SWARM_DASHBOARD_PORT", "8787"))
     ThreadingHTTPServer((host, port), H).serve_forever()
