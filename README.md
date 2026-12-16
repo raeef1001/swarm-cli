@@ -150,6 +150,9 @@ swarm master            # claim if lease expired
 swarm master --force    # take over an active lease
 swarm release
 ```
+In the browser, open any node's dashboard (port 8787 is allowed from the
+owner IP + mesh on every node), then use **Become master** once the lease
+expires or **Force takeover** for an immediate manual failover.
 
 ## Redis keys
 
@@ -174,5 +177,6 @@ Connection settings come from `SWARM_REDIS_HOST` (default `10.77.0.4`),
   single step on the master.
 - **Legacy chat history**: older file-backed messages may contain past secrets in
   plain text; rotate anything sensitive.
+- **Dashboard-local state**: approvals, uploaded files, legacy chat files and the Vultr billing cache live on each dashboard host; tasks, nodes, credentials, chat (Redis) and session transcripts are shared. To fail over with identical approvals/files, centralize them in truth/Redis or move to the new master.
 - **Secret hygiene**: never commit plaintext secrets to `swarm-cli` or
   `swarm-truth`. Recovery files belong only in the private `swarm-secrets` repo.

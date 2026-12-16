@@ -426,6 +426,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">workspaces</span>
               <span class="font-label text-label-lg">Become master</span>
             </button>
+            <button id="swarm-master-force-btn" type="button" title="Take the master lease even if another node still holds it" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-error dark:hover:border-dark-error">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+              <span class="font-label text-label-lg">Force takeover</span>
+            </button>
             <button id="swarm-refresh-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
               <span class="font-label text-label-lg">Refresh</span>
@@ -2042,6 +2046,9 @@ if (typeof SWARM_DIAGRAM_DEMO !== 'undefined' && SWARM_DIAGRAM_DEMO) {
 
       document.getElementById('swarm-master-btn').addEventListener('click', function () {
         swarmPost('/api/swarm/master', { force: false }, document.getElementById('swarm-command-status'));
+      });
+      document.getElementById('swarm-master-force-btn').addEventListener('click', function () {
+        swarmPost('/api/swarm/master', { force: true }, document.getElementById('swarm-command-status'));
       });
       document.getElementById('swarm-refresh-btn').addEventListener('click', loadSwarm);
       document.getElementById('swarm-run-form').addEventListener('submit', function (ev) {
