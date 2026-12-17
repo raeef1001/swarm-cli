@@ -841,6 +841,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 req = urllib.request.Request(base + path)
                 req.add_header("X-Swarm-Token", swarm_chat.token())
+                req.add_header("X-Swarm-Proxy", "1")  # stop proxy loops between nodes
                 with urllib.request.urlopen(req, timeout=30) as r:
                     data = r.read()
                     ctype = r.headers.get("Content-Type") or "application/octet-stream"
@@ -945,6 +946,8 @@ class H(BaseHTTPRequestHandler):
             if os.path.isfile(fp):
                 self._send(200, open(fp, "rb").read(), MEDIA_TYPES.get(os.path.splitext(fn)[1].lower(), "application/octet-stream"),
                            [("Cache-Control", "public, max-age=86400")])
+            elif self.headers.get("X-Swarm-Proxy"):
+                self._send(404, "not found", "text/plain")
             else: self._proxy_to_master(p)
         elif p == "/api/files":
             out = []
@@ -959,6 +962,8 @@ class H(BaseHTTPRequestHandler):
             if os.path.isfile(fp):
                 self._send(200, open(fp, "rb").read(), "application/octet-stream",
                            [("Content-Disposition", f'attachment; filename="{fn}"')])
+            elif self.headers.get("X-Swarm-Proxy"):
+                self._send(404, "not found", "text/plain")
             else: self._proxy_to_master(p)
         elif p.startswith("/preview/"):
             rel = p[len("/preview/"):]
