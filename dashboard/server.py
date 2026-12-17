@@ -813,19 +813,46 @@ class H(BaseHTTPRequestHandler):
         except Exception:
             return False
     def _proxy_to_master(self, path):
-        """Serve a file that lives on the master (uploads/media) from any node."""
+        """Serve a file that lives on another node (uploads/media).
+
+        Try master first, then other nodes. This keeps /files/ and /media/ URLs
+        working across nodes when an upload was stored on a different dashboard.
+        """
+        bases = []
         try:
-            base = swarm_chat.master_url(swarm_truth()) if SWARM_OK else None
+            if SWARM_OK:
+                t = swarm_truth()
+                mbase = swarm_chat.master_url(t)
+                if mbase and not mbase.startswith("http://127.0.0.1"):
+                    bases.append(mbase)
+                me = swarm_registry.node_name()
+                for n in swarm_registry.list_nodes(t):
+                    if n.get("name") == me:
+                        continue
+                    host = n.get("wg_ip") or n.get("host")
+                    if not host:
+                        continue
+                    base = f"http://{host}:{DASHBOARD_PORT}"
+                    if base not in bases:
+                        bases.append(base)
         except Exception:
-            base = None
-        if not base or base.startswith("http://127.0.0.1"):
-            self._send(404, "not found", "text/plain"); return
-        try:
-            with urllib.request.urlopen(urllib.request.Request(base + path), timeout=20) as r:
-                data = r.read(); ctype = r.headers.get("Content-Type") or "application/octet-stream"
-            self._send(200, data, ctype)
-        except Exception:
-            self._send(404, "not found", "text/plain")
+            bases = []
+        for base in bases:
+            try:
+                req = urllib.request.Request(base + path)
+                req.add_header("X-Swarm-Token", swarm_chat.token())
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    data = r.read()
+                    ctype = r.headers.get("Content-Type") or "application/octet-stream"
+                    extra = [("Cache-Control", r.headers.get("Cache-Control") or "public, max-age=300")]
+                    cd = r.headers.get("Content-Disposition")
+                    if cd:
+                        extra.append(("Content-Disposition", cd))
+                self._send(200, data, ctype, extra)
+                return
+            except Exception:
+                continue
+        self._send(404, "not found", "text/plain")
     def do_GET(self):
         p = self.path.split("?")[0]
         if p == "/api/state": self._send(200, json.dumps(state()))
