@@ -837,22 +837,32 @@ class H(BaseHTTPRequestHandler):
                         bases.append(base)
         except Exception:
             bases = []
-        for base in bases:
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        def _fetch(base):
+            req = urllib.request.Request(base + path)
+            req.add_header("X-Swarm-Token", swarm_chat.token())
+            req.add_header("X-Swarm-Proxy", "1")  # stop proxy loops between nodes
+            with urllib.request.urlopen(req, timeout=5) as r:
+                return (r.read(), r.headers.get("Content-Type") or "application/octet-stream",
+                        [("Cache-Control", r.headers.get("Cache-Control") or "public, max-age=300")]
+                        + ([("Content-Disposition", r.headers["Content-Disposition"])] if r.headers.get("Content-Disposition") else []))
+
+        if bases:
+            ex = ThreadPoolExecutor(max_workers=len(bases))
+            futs = {ex.submit(_fetch, b): b for b in bases}
             try:
-                req = urllib.request.Request(base + path)
-                req.add_header("X-Swarm-Token", swarm_chat.token())
-                req.add_header("X-Swarm-Proxy", "1")  # stop proxy loops between nodes
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    data = r.read()
-                    ctype = r.headers.get("Content-Type") or "application/octet-stream"
-                    extra = [("Cache-Control", r.headers.get("Cache-Control") or "public, max-age=300")]
-                    cd = r.headers.get("Content-Disposition")
-                    if cd:
-                        extra.append(("Content-Disposition", cd))
-                self._send(200, data, ctype, extra)
-                return
+                for fut in as_completed(futs, timeout=6):
+                    try:
+                        data, ctype, extra = fut.result()
+                    except Exception:
+                        continue
+                    self._send(200, data, ctype, extra)
+                    ex.shutdown(wait=False, cancel_futures=True)
+                    return
             except Exception:
-                continue
+                pass
+            ex.shutdown(wait=False, cancel_futures=True)
         self._send(404, "not found", "text/plain")
     def do_GET(self):
         p = self.path.split("?")[0]
