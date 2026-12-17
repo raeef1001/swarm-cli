@@ -832,7 +832,7 @@ class H(BaseHTTPRequestHandler):
                     host = n.get("wg_ip") or n.get("host")
                     if not host:
                         continue
-                    base = f"http://{host}:{DASHBOARD_PORT}"
+                    base = f"http://{host}:{int(os.environ.get('SWARM_DASHBOARD_PORT', '8787'))}"
                     if base not in bases:
                         bases.append(base)
         except Exception:
